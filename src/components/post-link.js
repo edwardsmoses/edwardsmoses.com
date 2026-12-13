@@ -3,72 +3,64 @@ import { Link } from "gatsby";
 
 import { useMixpanel } from "gatsby-plugin-mixpanel";
 
-const PostLinkImage = ({ post }) => {
-  if (!post.frontmatter.thumbnail) {
-    return null;
-  }
-
-  return (
-    <div className="flex-shrink-0">
-      <img
-        className="object-cover w-full h-48 image-outline article-card__image"
-        src={post.frontmatter.thumbnail}
-        alt={post.frontmatter.title}
-      />
-    </div>
-  );
-};
-
-const PostLinkHeader = ({ headingLevel: Heading = "h2", post }) => {
-  const description = post.frontmatter.metaDescription || post.excerpt;
-
-  return (
-    <div className="block space-y-2">
-      <Heading className="m-0 text-xl font-semibold leading-7 text-balance">
-        {post.frontmatter.title}
-      </Heading>
-      {description && (
-        <p className="article-card__description">{description}</p>
-      )}
-    </div>
-  );
-};
-
-const PostLink = ({ headingLevel, post }) => {
+const PostLink = ({ headingLevel: Heading = "h2", post, compact = false }) => {
   const mixpanel = useMixpanel();
-  const isExternal = Boolean(post.frontmatter.externalLink);
+  const { frontmatter, excerpt, timeToRead } = post;
+  const { title, thumbnail, date, displayDate, path, externalLink } =
+    frontmatter;
+  const description = frontmatter.metaDescription || excerpt;
+  const baseClass = compact ? "writing-row" : "article-card";
   const cardContent = (
     <>
-      {post.frontmatter.thumbnail && <PostLinkImage post={post} />}
-
-      <div className="article-card__body">
-        <PostLinkHeader headingLevel={headingLevel} post={post} />
-        <time className="article-card__date" dateTime={post.frontmatter.date}>
-          {post.frontmatter.displayDate}
-        </time>
+      {thumbnail && (
+        <img
+          className={`object-cover w-full shrink-0 image-outline ${baseClass}__image`}
+          src={thumbnail}
+          alt=""
+          loading="lazy"
+        />
+      )}
+      <div className={`${baseClass}__body`}>
+        <div>
+          <Heading className="m-0 text-xl font-semibold leading-7 text-balance">
+            {title}
+          </Heading>
+          {!compact && description && (
+            <p className="article-card__description">{description}</p>
+          )}
+        </div>
+        <div className={`${baseClass}__date`}>
+          <time dateTime={date}>{displayDate}</time>
+          {compact && !externalLink && timeToRead > 0 && (
+            <span>{timeToRead} min read</span>
+          )}
+        </div>
       </div>
+      {compact && (
+        <span className="writing-row__arrow" aria-hidden="true">
+          {externalLink ? "↗" : "→"}
+        </span>
+      )}
     </>
   );
 
   return (
-    <article className="article-card">
-      {isExternal ? (
+    <article className={baseClass}>
+      {externalLink ? (
         <a
-          href={post.frontmatter.externalLink}
+          href={externalLink}
           target="_blank"
           rel="noreferrer"
-          className="article-card__link group"
+          className={`${baseClass}__link`}
         >
           {cardContent}
         </a>
       ) : (
         <Link
-          to={post.frontmatter.path}
-          className="article-card__link group"
+          to={path}
+          className={`${baseClass}__link`}
           onClick={() => {
-            mixpanel.track("viewedArticle", {
-              articleTitle: post.frontmatter.title,
-            });
+            mixpanel.track("viewedArticle", { articleTitle: title });
           }}
         >
           {cardContent}

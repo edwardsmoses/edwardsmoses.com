@@ -6,50 +6,36 @@ import { HeroWorkWithMe } from "../components/heroWorkWithMe";
 import { Seo } from "../components/seo";
 import { MyServices } from "../components/myservices";
 import { Testimonials } from "../components/testimonial";
+import "../styles/home.scss";
 
 import { useMixpanel } from "gatsby-plugin-mixpanel";
 
 const IndexPage = ({
   data: {
-    allMarkdownRemark: { edges },
+    site: { siteMetadata },
+    allMarkdownRemark: { nodes: posts },
   },
 }) => {
   const mixpanel = useMixpanel();
 
-  const Posts = edges
-    .filter((edge) => !!edge.node.frontmatter.date) // You can filter your posts based on some criteria
-    .sort(
-      (a, b) =>
-        new Date(b.node.frontmatter.date) - new Date(a.node.frontmatter.date),
-    ) // Sort posts by date, newest first
-    .slice(0, 6) // Display only the recent six posts
-    .map((edge) => (
-      <PostLink key={edge.node.id} post={edge.node} headingLevel="h3" />
-    ));
-
   return (
-    <Layout header={<HeroWorkWithMe />}>
+    <Layout home>
       <Seo pageType="ProfilePage" />
+      <HeroWorkWithMe location={siteMetadata.location} />
 
-      <section id="articles" className="pb-16">
-        <h2 className="mt-0 text-3xl tracking-tight text-balance font-display sm:text-4xl">
-          Recent <i>Articles</i>
-        </h2>
-        <div className="grid gap-7 mx-auto mt-10 md:grid-cols-2 lg:grid-cols-3">
-          {Posts}
-        </div>
-
-        <div className="articles-cta flex justify-center mb-5">
+      <section id="articles">
+        <div className="home-section-heading">
+          <h2>Recent writing</h2>
           <Link
             to="/articles"
-            onClick={() => {
-              mixpanel.track("viewedAllArticles");
-            }}
-            className="action-link action-link--gold mx-auto md:px-14"
+            onClick={() => mixpanel.track("viewedAllArticles")}
           >
-            View all articles <span aria-hidden="true">→</span>
+            All articles <span aria-hidden="true">→</span>
           </Link>
         </div>
+        {posts.map((post) => (
+          <PostLink key={post.id} post={post} headingLevel="h3" compact />
+        ))}
       </section>
 
       <MyServices />
@@ -65,24 +51,24 @@ export const pageQuery = graphql`
   query indexPageQuery {
     site {
       siteMetadata {
-        title
-        description
+        location
       }
     }
-    allMarkdownRemark(sort: { frontmatter: { date: DESC } }) {
-      edges {
-        node {
-          id
-          excerpt(pruneLength: 250)
-          frontmatter {
-            date
-            displayDate: date(formatString: "MMMM DD, YYYY")
-            path
-            title
-            thumbnail
-            metaDescription
-            externalLink
-          }
+    allMarkdownRemark(
+      filter: { frontmatter: { date: { ne: null } } }
+      sort: { frontmatter: { date: DESC } }
+      limit: 3
+    ) {
+      nodes {
+        id
+        timeToRead
+        frontmatter {
+          date
+          displayDate: date(formatString: "MMM D, YYYY")
+          path
+          title
+          thumbnail
+          externalLink
         }
       }
     }
