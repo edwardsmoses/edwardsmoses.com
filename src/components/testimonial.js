@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { OutboundLink } from "gatsby-plugin-google-gtag";
 
 import "./css/testimonial.css";
@@ -84,15 +84,15 @@ const Testimonial = ({ content, author, active, size }) => (
 export const Testimonials = () => {
   const { text_copies, tracked_events } = WebsiteCopy.TestimonialCallToAction;
   const { copyVersion, handleTrackEvent } = useABTest(tracked_events);
-  const track = useRef(null);
+  const [track, setTrack] = useState(null);
   const [current, setCurrent] = useState(0);
   const last = testimonials.length - 1;
 
   function move(step) {
     const target = current + step;
-    if (target < 0 || target > last) return;
-    track.current.scrollTo({
-      left: target * track.current.clientWidth,
+    if (!track || target < 0 || target > last) return;
+    track.scrollTo({
+      left: target * track.clientWidth,
     });
   }
 
@@ -122,7 +122,8 @@ export const Testimonials = () => {
           <button
             type="button"
             aria-label="Previous testimonial"
-            aria-disabled={current === 0}
+            disabled={!track}
+            aria-disabled={!track || current === 0}
             onKeyDown={handleKeyDown}
             onClick={() => move(-1)}
           >
@@ -142,7 +143,8 @@ export const Testimonials = () => {
           <button
             type="button"
             aria-label="Next testimonial"
-            aria-disabled={current === last}
+            disabled={!track}
+            aria-disabled={!track || current === last}
             onKeyDown={handleKeyDown}
             onClick={() => move(1)}
           >
@@ -152,7 +154,7 @@ export const Testimonials = () => {
           </button>
         </div>
       </div>
-      <div className="testimonial-track" ref={track} onScroll={handleScroll}>
+      <div className="testimonial-track" ref={setTrack} onScroll={handleScroll}>
         {testimonials.map((quote, index) => (
           <Testimonial
             key={quote.author.name}
