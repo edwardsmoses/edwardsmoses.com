@@ -1,66 +1,62 @@
 import React from "react";
-import { useABTest } from "../hooks/useABTest";
-import { WebsiteCopy } from "../copy/copy-constants";
+import { useMixpanel } from "gatsby-plugin-mixpanel";
+import LagosSkyline from "./LagosSkyline";
 
-export const HeroWorkWithMe = () => {
-  const hiCopy = WebsiteCopy.HiWelcome.text_copies;
-  const { copyVersion: hiCopyVersion, handleTrackEvent: handleTrackEventHiCopy } = useABTest(
-    WebsiteCopy.HiWelcome.tracked_events
-  );
-
-  const bookButtonCopy = WebsiteCopy.BookButton.text_copies;
-  const { copyVersion: bookButtonCopyVersion, handleTrackEvent: handleTrackEventBookButtonCopy } = useABTest(
-    WebsiteCopy.BookButton.tracked_events
-  );
-
-  const excerptCopy = WebsiteCopy.HeroExcerpt.text_copies;
-  const { copyVersion: excerptCopyVersion, handleTrackEvent: handleTrackEventExcerptCopy } = useABTest(
-    WebsiteCopy.HeroExcerpt.tracked_events
-  );
+export const HeroWorkWithMe = ({ location }) => {
+  const mixpanel = useMixpanel();
 
   return (
-    <div className="hero-intro">
-      <p className="hero-eyebrow">{hiCopy[hiCopyVersion]}</p>
-      <h1
-        className="max-w-4xl mx-auto mt-0 text-5xl font-medium tracking-tight text-balance font-display sm:text-6xl"
-        style={{ lineHeight: 1.1 }}
-      >
-        I ship React and React Native apps that{" "}
-        <span className="relative text-app-brand-yellow dark:text-[#d8bb7b]">
-          <span className="relative">make it to production</span>
-        </span>
-        : Stripe, auth, stores, and the features that come after launch.
-      </h1>
-      <p className="max-w-3xl mx-auto text-xl leading-8 tracking-tight text-pretty text-zinc-700 dark:text-zinc-200">
-        I'm a freelance <b>developer</b> and <b>a web & mobile development consultant</b> who works with companies
-        around the world to build and improve their web & mobile presence on the internet, <b>Android</b> & <b>iOS</b>.
-        <br /> <br />
-        {excerptCopy[excerptCopyVersion]}
+    <div className="home-intro">
+      <div className="home-profile">
+        <img
+          className="home-avatar image-outline"
+          src="/assets/edwards_moses_avatar.png"
+          width="72"
+          height="72"
+          alt=""
+        />
+        <div>
+          <h1>Edwards Moses</h1>
+          <div className="home-location">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.7" />
+            </svg>
+            {location}
+          </div>
+        </div>
+        <LagosSkyline />
+      </div>
+
+      <p>
+        I’m a freelance software consultant. I’ve spent the last decade building
+        web and mobile apps with <strong>React</strong> and{" "}
+        <strong>React Native</strong>.
       </p>
-      <div className="hero-actions">
-        <div>
-          <a
-            href="https://calendly.com/edwardsmoses/30min"
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => {
-              handleTrackEventBookButtonCopy();
-              handleTrackEventHiCopy();
-              handleTrackEventExcerptCopy();
-            }}
-            className="action-link action-link--primary"
-          >
-            {bookButtonCopy[bookButtonCopyVersion]}
-          </a>
-        </div>
-        <div>
-          <a
-            href="mailto:hi@edwardsmoses.com"
-            className="action-link action-link--secondary"
-          >
-            Get in touch <span aria-hidden="true">→</span>
-          </a>
-        </div>
+      <p>
+        I’m building <a href="https://userill.dev/">Rill</a> to make an app’s
+        behavior as easy to review as its code.
+      </p>
+      <div className="home-contact">
+        <a href="mailto:hi@edwardsmoses.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="m3 6 9 7 9-7" />
+          </svg>
+          hi@edwardsmoses.com
+        </a>
+        <a
+          href="https://calendly.com/edwardsmoses/30min"
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => mixpanel.track("bookCallClicked", { source: "home" })}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M7 3v4m10-4v4M3 10h18" />
+          </svg>
+          Book a call
+        </a>
       </div>
     </div>
   );

@@ -6,38 +6,46 @@ import { useABTest } from "../hooks/useABTest";
 import { WebsiteCopy } from "../copy/copy-constants";
 import { useMixpanel } from "gatsby-plugin-mixpanel";
 
-const Navigation = () => {
+const NavigationBooking = () => {
   const copy = WebsiteCopy.NavigationCallToAction.text_copies;
   const { copyVersion, handleTrackEvent } = useABTest(
     WebsiteCopy.NavigationCallToAction.tracked_events,
   );
 
+  return (
+    <OutboundLink
+      href="https://calendly.com/edwardsmoses/30min"
+      onClick={handleTrackEvent}
+      target="_blank"
+      rel="noreferrer"
+      className="action-link action-link--primary navigation-cta"
+    >
+      {copy[copyVersion]}
+    </OutboundLink>
+  );
+};
+
+const Navigation = ({ home = false }) => {
   const mixpanel = useMixpanel();
 
   return (
     <nav className="navigation">
-      <Link
-        to="/articles"
-        className="navigation-link"
-        activeClassName="navigation-link--active"
-      >
+      {home && (
+        <Link to="/" className="navigation-link">
+          Home
+        </Link>
+      )}
+
+      <Link to="/articles" className="navigation-link">
         Articles
       </Link>
 
-      <Link
-        to="/blogroll"
-        className="navigation-link"
-        activeClassName="navigation-link--active"
-      >
-        Stuff I read
+      <Link to="/blogroll" className="navigation-link">
+        Reading
       </Link>
 
-      <Link
-        to="/about"
-        className="navigation-link"
-        activeClassName="navigation-link--active"
-      >
-        About me
+      <Link to="/about" className="navigation-link">
+        About
       </Link>
 
       <OutboundLink
@@ -49,18 +57,10 @@ const Navigation = () => {
         target="_blank"
         rel="noreferrer"
       >
-        My Portfolio
+        Portfolio <span aria-hidden="true">↗</span>
       </OutboundLink>
 
-      <OutboundLink
-        href="https://calendly.com/edwardsmoses/30min"
-        onClick={handleTrackEvent}
-        target="_blank"
-        rel="noreferrer"
-        className="action-link action-link--primary navigation-cta"
-      >
-        {copy[copyVersion]}
-      </OutboundLink>
+      {!home && <NavigationBooking />}
     </nav>
   );
 };

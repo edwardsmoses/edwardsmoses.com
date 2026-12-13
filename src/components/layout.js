@@ -1,40 +1,32 @@
 import React from "react";
 import { Link } from "gatsby";
 
-import Footer from "../components/footer";
-
-import Navigation from "../components/navigation";
+import Footer from "./footer";
+import Navigation from "./navigation";
+import ThemeChanger from "./themeChanger";
 import "prismjs/themes/prism-okaidia.css";
 
-const Layout = ({ children, header }) => {
-  return (
-    <>
-      <div className="site-wrapper topSiteWrapper">
-        <header className="site-header">
-          <div className="site-title">
-            <Link to="/" aria-label="Edwards Moses — home">
-              <img
-                className="image-outline"
-                src="/assets/edwards_moses_avatar.png"
-                alt=""
-              />
-              <span className="text-2xl font-semibold tracking-tighter">
-                Edwards Moses
-              </span>
-            </Link>
-          </div>
-          <Navigation />
-        </header>
-      </div>
-
-      {header ? <div>{header}</div> : null}
-
-      <div className="site-wrapper">
-        {children}
-        <Footer />
-      </div>
-    </>
-  );
-};
+const Layout = ({ children, home = false }) => (
+  <div className={home ? "site-wrapper home" : "site-wrapper"}>
+    <header className={home ? "home-header" : "site-header"}>
+      {!home && (
+        <Link to="/" className="site-title" aria-label="Edwards Moses — home">
+          <img
+            className="image-outline"
+            src="/assets/edwards_moses_avatar.png"
+            alt=""
+            width="48"
+            height="48"
+          />
+          Edwards Moses
+        </Link>
+      )}
+      <Navigation home={home} />
+      <ThemeChanger />
+    </header>
+    <main>{children}</main>
+    <Footer />
+  </div>
+);
 
 export default Layout;

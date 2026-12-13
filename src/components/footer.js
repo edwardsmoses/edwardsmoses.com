@@ -1,5 +1,4 @@
 import React from "react";
-import ThemeChanger from "./themeChanger";
 import { OutboundLink } from "gatsby-plugin-google-gtag";
 
 const Footer = () => {
@@ -63,7 +62,6 @@ const Footer = () => {
           </a>
         </div>
         <div className="flex items-center justify-center gap-3 md:order-1">
-          <ThemeChanger />
           <p className="m-0 text-sm text-center tabular-nums text-gray-600 dark:text-gray-300">
             Edwards Moses <span>©</span> {new Date().getFullYear()}
           </p>
