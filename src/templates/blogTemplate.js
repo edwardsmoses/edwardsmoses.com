@@ -1,16 +1,21 @@
 import React from "react";
-import { graphql } from "gatsby";
+import { graphql, Link } from "gatsby";
 import Layout from "../components/layout";
+import ResponsiveImage from "../components/responsive-image";
 import { Comment } from "../components/comment";
 import { Seo } from "../components/seo";
 import { InfoBlurb } from "../components/InfoBlurb";
 
-export default function Template({
-  data, // this prop will be injected by the GraphQL query below.
-}) {
-  const { markdownRemark } = data; // data.markdownRemark holds your post data
-  const { excerpt, frontmatter, html } = markdownRemark;
+export default function Template({ data, pageContext }) {
+  const { excerpt, frontmatter, html, headings } = data.markdownRemark;
+  const { related, socialImage } = pageContext;
   const articleDescription = frontmatter.metaDescription || excerpt;
+  const steps = frontmatter.steps?.map(({ id, text }) => {
+    const heading = headings.find((item) => item.id === id);
+    if (!heading)
+      throw new Error(`Missing guide heading: ${frontmatter.path}#${id}`);
+    return { id, text, name: heading.value };
+  });
 
   const commentBox = React.useRef(null);
   const canvasBox = React.useRef(null);
@@ -50,11 +55,19 @@ export default function Template({
 
   return (
     <Layout>
-      <Seo article={{ ...frontmatter, description: articleDescription }} />
+      <Seo
+        article={{ ...frontmatter, steps, description: articleDescription }}
+        image={socialImage}
+      />
       <div className="blog-post-container">
         <article className="post">
           <div className="blog-post-content-article-date tabular-nums">
-            Published{" "}
+            <Link to="/about/" rel="author">
+              {data.site.siteMetadata.author}
+            </Link>
+            {" · "}
+            {frontmatter.topics?.[0] || "Articles"}
+            {" · "}Published{" "}
             <time dateTime={frontmatter.date}>{frontmatter.displayDate}</time>
             {frontmatter.updated && (
               <>
@@ -70,15 +83,39 @@ export default function Template({
           </h1>
 
           {!!frontmatter.thumbnail && !frontmatter.hideFeaturedImage && (
-            <div
-              className="post-thumbnail blog-post-content-image image-outline"
-              style={{ backgroundImage: `url(${frontmatter.thumbnail})` }}
-            />
+            <div className="post-thumbnail blog-post-content-image image-outline">
+              <ResponsiveImage src={frontmatter.thumbnail} />
+            </div>
+          )}
+          {steps?.length > 0 && (
+            <details className="guide-steps" id="guide">
+              <summary>In this guide</summary>
+              <ol>
+                {steps.map(({ id, text }) => (
+                  <li key={id}>
+                    <a href={`#${id}`}>{text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
           )}
           <div
             className="prose blog-post-content lg:prose-xl dark:prose-invert dark:text-gray-300! blog-post-content-article"
             dangerouslySetInnerHTML={{ __html: html }}
           />
+
+          {related.length > 0 && (
+            <section className="related-reading">
+              <h2>Related reading</h2>
+              <ul>
+                {related.map(({ path, title }) => (
+                  <li key={path}>
+                    <Link to={path}>{title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <div className="commentsWrapper">
             <h2 className="post-title">Comments</h2>
@@ -97,13 +134,26 @@ export const pageQuery = graphql`
   query ($frontmatterPath: String!) {
     site {
       siteMetadata {
-        title
+        author
       }
     }
-    markdownRemark(frontmatter: { path: { eq: $frontmatterPath } }) {
+    markdownRemark(
+      frontmatter: { path: { eq: $frontmatterPath } }
+      fields: { published: { eq: true } }
+    ) {
       excerpt(pruneLength: 160)
       html
+      headings {
+        id
+        value
+      }
       frontmatter {
+        topics
+        seoTitle
+        steps {
+          id
+          text
+        }
         date
         displayDate: date(formatString: "MMMM DD, YYYY")
         updated

@@ -1,15 +1,24 @@
 ---
 template: BlogPost
+topics: [Firebase, Firestore]
+steps:
+  - id: setting-up-the-backup-schedule
+    text: Create a daily Firestore backup schedule and set the retention period.
+  - id: verifying-the-setup
+    text: List the schedules for your database to check that the new one is there.
+  - id: viewing-available-backups
+    text: List the backups and check their database and state.
+seoTitle: "Schedule Cloud Firestore backups with gcloud"
 path: /updated-guide-on-setting-up-automated-backups-cloud-firestore
 date: 2024-03-28T20:20:01.203Z
 title: Updated Guide on setting up Automated Backups for Cloud Firestore
-metaDescription: Protect Firestore data with scheduled native backups, restore paths, and an ops checklist for production apps.
+metaDescription: "Schedule daily Cloud Firestore backups with gcloud, choose a retention period, verify the schedule and list available backups."
 thumbnail: /assets/edwards-moses-pexels-pixabay-270348.jpg
 ---
 
 <!--StartFragment-->
 
-In a previous [article](https://edwardsmoses.com/automated-backups-cloud-firestore), we explored how to setup automated backups for Firestore database, but recently Google released a [new feature](https://firebase.google.com/docs/firestore/backups) that allows for creating backups for your Firestore data.
+In a previous [article](https://edwardsmoses.com/automated-backups-cloud-firestore/), we explored how to setup automated backups for Firestore database, but recently Google released a [new feature](https://firebase.google.com/docs/firestore/backups) that allows for creating backups for your Firestore data.
 
 This article, we'd be exploring how to setup automated daily Firestore backups, without the need of coding.
 

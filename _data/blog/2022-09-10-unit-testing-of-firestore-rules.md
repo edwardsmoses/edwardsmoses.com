@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [Firebase, Firestore]
+seoTitle: "Unit testing Cloud Firestore security rules"
 path: /unit-testing-firestore-rules
 date: 2022-09-10T12:11:25.330Z
 title: Unit Testing your Cloud Firestore Security Rules - Firebase

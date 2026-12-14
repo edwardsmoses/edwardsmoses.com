@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "gatsby";
 import Layout from "../components/layout";
 import { Seo } from "../components/seo";
 
@@ -10,11 +11,12 @@ const ProcessPage = () => {
         description="How Edwards Moses works with clients: a one-week working session, weekly sprints, daily updates, store launch, and post-launch retainers."
         pathname="/process/"
         pageType="WebPage"
+        service="React and React Native consulting"
       />
       <div className="relative px-0 sm:px-8 lg:px-12">
         <div className="max-w-2xl mx-auto">
           <h1 className="text-4xl font-bold tracking-tight text-zinc-800 text-balance dark:text-zinc-100 sm:text-5xl">
-            How we work
+            How I work with React and React Native teams
           </h1>
           <p className="mt-6 text-base leading-7 text-zinc-600 dark:!text-zinc-100">
             I build and improve React and React Native apps, including the parts
@@ -40,17 +42,18 @@ const ProcessPage = () => {
                 A working slice of the product (or a clear audit of the existing
                 app)
               </li>
-              <li>A written plan: what’s in, what’s out, timeline, and budget</li>
               <li>
-                A decision: we continue, we reshape the scope, or we stop
+                A written plan: what’s in, what’s out, timeline, and budget
               </li>
+              <li>A decision: we continue, we reshape the scope, or we stop</li>
             </ul>
             <p className="mt-4 text-base leading-7 text-zinc-600 dark:!text-zinc-100">
               This is the whole point of the week. You see how I work. I see the
               real codebase and the real constraints. Nobody is guessing.
             </p>
             <p className="mt-4 text-base leading-7 text-zinc-600 dark:!text-zinc-100">
-              Book a 30-minute call and we’ll see if the week is a fit.
+              <Link to="/contact/">Tell me about your project</Link> or book a
+              30-minute call and we’ll see if the week is a fit.
             </p>
           </section>
 
@@ -82,9 +85,18 @@ const ProcessPage = () => {
                 private URL. We fix what beta users actually hit.
               </p>
               <p>
-                <strong className="text-zinc-800 dark:text-zinc-100">Launch.</strong>{" "}
-                I help you through Play Store and App Store with a checklist of
-                what they will ask for, then we publish.
+                <strong className="text-zinc-800 dark:text-zinc-100">
+                  Launch.
+                </strong>{" "}
+                I help you prepare your{" "}
+                <Link to="/ultimate-checklist-for-successful-google-play-store-listing/">
+                  Google Play listing
+                </Link>{" "}
+                and{" "}
+                <Link to="/guide-to-your-apple-store-listing/">
+                  App Store listing
+                </Link>
+                , then we publish.
               </p>
               <p>
                 <strong className="text-zinc-800 dark:text-zinc-100">

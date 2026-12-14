@@ -461,6 +461,14 @@ body.dark .navigation-cta:hover {
     position: relative;
     z-index: 2;
   }
+  > img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .post-meta {
     color: rgba(255, 255, 255, 0.8);
     margin-bottom: 0;
@@ -809,6 +817,21 @@ body.dark .footer-social-link {
   &.-contact {
     .post-thumbnail {
       min-height: 240px !important;
+      margin-bottom: 0;
+
+      &::before {
+        background: rgba(12, 16, 26, 0.68);
+      }
+      h1,
+      p {
+        margin-block: 0.6rem;
+      }
+      a {
+        color: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
     }
   }
 }
@@ -959,7 +982,44 @@ body.dark .theme-icon--sun {
   line-height: 1.35rem;
   letter-spacing: 0.0675rem;
   text-transform: uppercase;
-  color: rgba(var(--caption-color), 0.5);
+  color: var(--text-secondary-color);
+}
+
+.blog-post-content-article :is(h2, h3, h4)[id] {
+  scroll-margin-top: 2rem;
+}
+
+.guide-steps,
+.related-reading {
+  margin-block: 2.5rem;
+  max-width: 48rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--card-bdr);
+  line-height: 1.55;
+
+  summary,
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  summary {
+    cursor: pointer;
+  }
+  ol,
+  ul {
+    margin: 1rem 0 0;
+    padding-left: 1.4rem;
+    list-style: revert;
+  }
+  li + li {
+    margin-top: 0.625rem;
+  }
+  a {
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .blog-post-content-article-title {

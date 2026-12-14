@@ -1,296 +1,393 @@
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { load } = require("cheerio");
+const matter = require("gray-matter");
+const site = require("../site-meta-data.json");
+const {
+  isPublished,
+  markdownPath,
+  pagePath,
+} = require("../src/lib/public-content");
+const { output, read, sitemapPages } = require("./public-pages");
 
-const root = path.resolve(__dirname, "..");
-const publicPath = (...parts) => path.join(root, "public", ...parts);
-const readPublic = (...parts) => fs.readFileSync(publicPath(...parts), "utf8");
-
-const decodeHtml = (value = "") =>
-  value
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
-
-const tags = (html, tagName) =>
-  html.match(new RegExp(`<${tagName}\\b[^>]*>`, "gi")) || [];
-
-const attribute = (tag, name) => {
-  const match = tag.match(new RegExp(`${name}="([^"]*)"`, "i"));
-  return match ? decodeHtml(match[1]) : undefined;
+const origin = site.siteUrl;
+const staticPages = {
+  "/": "ProfilePage",
+  "/about/": "AboutPage",
+  "/articles/": "CollectionPage",
+  "/blogroll/": "CollectionPage",
+  "/contact/": "ContactPage",
+  "/process/": "WebPage",
+  "/projects/": "CollectionPage",
 };
 
-const meta = (html, key) => {
-  const tag = tags(html, "meta").find(
-    (candidate) =>
-      attribute(candidate, "name") === key ||
-      attribute(candidate, "property") === key,
-  );
-  return tag ? attribute(tag, "content") : undefined;
-};
-
-const canonical = (html) => {
-  const links = tags(html, "link").filter(
-    (candidate) => attribute(candidate, "rel") === "canonical",
-  );
-  assert.strictEqual(links.length, 1, "expected exactly one canonical link");
-  return attribute(links[0], "href");
-};
-
-const title = (html) => {
-  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  return match ? decodeHtml(match[1]) : undefined;
-};
-
-const jsonLd = (html) => {
-  const documents = [];
-  const pattern =
-    /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
-  let match;
-
-  while ((match = pattern.exec(html))) {
-    documents.push(JSON.parse(decodeHtml(match[1])));
-  }
-
-  return documents;
-};
-
-const schemaTypes = (document) =>
-  new Set((document["@graph"] || []).map((entry) => entry["@type"]));
-
-const home = readPublic("index.html");
-assert.strictEqual(
-  title(home),
-  "Edwards Moses | React & React Native Software Consultant",
+const source = path.join(__dirname, "../_data/blog");
+const posts = fs
+  .readdirSync(source)
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => matter.read(path.join(source, file)).data)
+  .filter(isPublished)
+  .sort((a, b) => new Date(b.date) - new Date(a.date));
+const articles = new Map(
+  posts
+    .filter((post) => !post.externalLink)
+    .map((post) => [pagePath(post.path), post]),
 );
-assert.strictEqual(canonical(home), "https://edwardsmoses.com/");
-assert.strictEqual(meta(home, "twitter:card"), "summary_large_image");
-assert.strictEqual(meta(home, "og:url"), "https://edwardsmoses.com/");
-assert.strictEqual(
-  meta(home, "og:image"),
-  "https://edwardsmoses.com/assets/edwardsmoses-og-card.jpg",
+const pages = sitemapPages();
+const expected = [...Object.keys(staticPages), ...articles.keys()];
+assert.deepEqual(
+  pages.map((page) => page.path).sort(),
+  expected.sort(),
+  "Unexpected sitemap coverage",
 );
-assert(home.includes("G-KPS455BYW5"), "GA4 measurement ID is missing");
+assert.equal(isPublished({ ...posts[0], draft: true }), false);
+assert.equal(isPublished({}), false);
+
+const discovery = read("llms.txt");
+const markdownLinks = [...discovery.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(
+  (match) => match[1],
+);
+assert.deepEqual(
+  markdownLinks.sort(),
+  pages.flatMap((page) => [page.url, origin + markdownPath(page.path)]).sort(),
+  "llms.txt links",
+);
 assert(
-  !home.includes("UA-86119661-11"),
-  "legacy Universal Analytics ID remains",
+  read("robots.txt").includes("Sitemap: " + origin + "/sitemap-index.xml"),
 );
-assert(!home.includes("5392885394"), "duplicate numeric analytics ID remains");
-
-const [homeSchema] = jsonLd(home);
-assert(homeSchema, "homepage JSON-LD is missing");
-assert(schemaTypes(homeSchema).has("Person"));
-assert(schemaTypes(homeSchema).has("ProfilePage"));
-
-const about = readPublic("about", "index.html");
-assert.strictEqual(canonical(about), "https://edwardsmoses.com/about/");
-assert.notStrictEqual(meta(about, "description"), meta(home, "description"));
-assert(schemaTypes(jsonLd(about)[0]).has("AboutPage"));
-
-const articles = readPublic("articles", "index.html");
-assert.strictEqual(canonical(articles), "https://edwardsmoses.com/articles/");
-const articleIndexTypes = schemaTypes(jsonLd(articles)[0]);
-assert(articleIndexTypes.has("CollectionPage"));
-assert(articleIndexTypes.has("ItemList"));
-assert(!articles.includes("{post.frontmatter.date}"));
-assert(/datetime="2026-04-12T23:59:59.203Z"/i.test(articles));
-
-const publicRoutes = [
-  ["blogroll", "https://edwardsmoses.com/blogroll/", "CollectionPage"],
-  ["contact", "https://edwardsmoses.com/contact/", "ContactPage"],
-  ["projects", "https://edwardsmoses.com/projects/", "CollectionPage"],
-].map(([directory, url, pageType]) => {
-  const html = readPublic(directory, "index.html");
-  assert.strictEqual(canonical(html), url);
-  assert(schemaTypes(jsonLd(html)[0]).has(pageType));
-  if (directory === "blogroll") {
-    assert(schemaTypes(jsonLd(html)[0]).has("ItemList"));
-  }
-  return html;
-});
-
-const routeDescriptions = [home, about, articles, ...publicRoutes].map((html) =>
-  meta(html, "description"),
+assert(read("robots.txt").includes("Disallow: /admin"));
+const netlify = fs.readFileSync(
+  path.join(__dirname, "../netlify.toml"),
+  "utf8",
 );
-assert.strictEqual(
-  new Set(routeDescriptions).size,
-  routeDescriptions.length,
-  "public routes should have distinct meta descriptions",
-);
+const headers = netlify.split("[[headers]]").slice(1);
+for (const route of ["/markdown/*", "/offline-plugin-app-shell-fallback/*"]) {
+  const rule = headers.find((entry) => entry.includes('for = "' + route + '"'));
+  assert(rule?.includes('X-Robots-Tag = "noindex"'), route + ": noindex");
+  if (route === "/markdown/*")
+    assert(rule.includes('Content-Type = "text/markdown; charset=utf-8"'));
+}
+assert(read("sitemap-index.xml").includes(origin + "/sitemap-0.xml"));
+assert(!/<changefreq>|<priority>/.test(read("sitemap-0.xml")));
 
-const routeTitles = [home, about, articles, ...publicRoutes].map(title);
-assert.strictEqual(
-  new Set(routeTitles).size,
-  routeTitles.length,
-  "public routes should have distinct titles",
-);
+const titles = new Set();
+const descriptions = new Set();
+const inbound = new Map(expected.map((route) => [route, new Set()]));
+const anchors = new Map();
+const fragments = [];
+let guides = 0;
 
-const article = readPublic("implementing-2fa-totp-with-remix", "index.html");
-assert.strictEqual(
-  canonical(article),
-  "https://edwardsmoses.com/implementing-2fa-totp-with-remix/",
-);
-assert.strictEqual(meta(article, "og:type"), "article");
-assert(
-  meta(article, "description").length > 50,
-  "article excerpt fallback is too short",
-);
-assert.notStrictEqual(meta(article, "description"), meta(home, "description"));
-assert.strictEqual(
-  meta(article, "og:image"),
-  "https://edwardsmoses.com/assets/totp/edwardsmoses.com_pexels-zulfugarkarimov-33440144.jpg",
-);
-assert.strictEqual((article.match(/<h1\b/gi) || []).length, 1);
-
-const [articleSchema] = jsonLd(article);
-const articleGraph = articleSchema["@graph"];
-const blogPosting = articleGraph.find(
-  (entry) => entry["@type"] === "BlogPosting",
-);
-const breadcrumbs = articleGraph.find(
-  (entry) => entry["@type"] === "BreadcrumbList",
-);
-assert(blogPosting, "BlogPosting schema is missing");
-assert(blogPosting.datePublished, "BlogPosting datePublished is missing");
-assert(
-  !blogPosting.dateModified,
-  "dateModified must require an explicit updated date",
-);
-assert.strictEqual(breadcrumbs.itemListElement.length, 3);
-
-const rexArticle = readPublic("how-i-use-rex-with-codex", "index.html");
-const rexCardImage = "/assets/rex-superlogical-card.png";
-const hasFeaturedImage = (html) =>
-  tags(html, "div").some((tag) =>
-    (attribute(tag, "class") || "").split(/\s+/).includes("post-thumbnail"),
-  );
-
-for (const listing of [home, articles]) {
+function checkAsset(value, route) {
+  const url = new URL(value, origin);
+  assert.equal(url.protocol, "https:", route + ": " + value);
+  if (url.origin !== origin) return;
+  const file = output(decodeURIComponent(url.pathname));
   assert(
-    tags(listing, "img").some((tag) => attribute(tag, "src") === rexCardImage),
-    "Rex card image should appear on both article listings",
+    fs.existsSync(file) && fs.statSync(file).isFile(),
+    route + " references missing " + value,
   );
 }
-assert(
-  !hasFeaturedImage(rexArticle),
-  "Rex should not repeat its card image as a header",
+
+for (const { url, path: route, lastmod } of pages) {
+  const $ = load(read(route, "index.html"));
+  function one(selector) {
+    const result = $(selector);
+    assert.equal(
+      result.length,
+      1,
+      route + " must have exactly one " + selector,
+    );
+    return result;
+  }
+  function meta(key) {
+    const value = one(
+      'head meta[name="' + key + '"], head meta[property="' + key + '"]',
+    ).attr("content");
+    assert(value?.trim(), route + " missing " + key);
+    return value;
+  }
+  const title = one("head title").text();
+  const description = meta("description");
+  const heading = one("main h1").text().trim().replace(/\s+/g, " ");
+  assert(heading && title && $("h1").length === 1, route + ": page heading");
+  assert(
+    !titles.has(title) && !descriptions.has(description),
+    route + ": duplicate metadata",
+  );
+  titles.add(title);
+  descriptions.add(description);
+  assert.equal(one("html").attr("lang"), "en");
+  one('script[type="application/ld+json"]');
+  assert.equal(one('link[rel="canonical"]').attr("href"), url);
+  assert.equal(
+    one('link[rel="alternate"][type="text/markdown"]').attr("href"),
+    origin + markdownPath(route),
+  );
+  const markdown = read(markdownPath(route));
+  assert(
+    markdown.startsWith("# " + heading + "\n\nSource: " + url + "\n\n"),
+    route + ": Markdown heading and canonical URL",
+  );
+  assert(
+    !markdown.includes("](/") && !markdown.includes("## Comments\n"),
+    route + ": unconverted Markdown",
+  );
+  assert.equal(meta("robots"), "max-image-preview:large");
+  assert.equal(meta("og:url"), url);
+  assert.equal(meta("og:title"), title);
+  assert.equal(meta("og:description"), description);
+  assert.equal(meta("twitter:title"), title);
+  assert.equal(meta("twitter:description"), description);
+  assert.equal(meta("twitter:card"), "summary_large_image");
+  assert.equal(meta("twitter:site"), site.twitterUsername);
+  const image = meta("og:image");
+  assert.equal(meta("twitter:image"), image);
+  assert(image.startsWith("https://") && !image.includes(origin + "/https://"));
+  checkAsset(image, route);
+  if (new URL(image).origin === origin) {
+    assert(Number(meta("og:image:width")) > 0);
+    assert(Number(meta("og:image:height")) > 0);
+    assert.match(meta("og:image:type"), /^image\/(jpeg|png|webp)$/);
+  }
+
+  const data = JSON.parse(
+    one('head script[type="application/ld+json"]').html(),
+  );
+  assert.equal(data["@context"], "https://schema.org");
+  const graph = data["@graph"];
+  const find = (type) => graph.find((node) => node["@type"] === type);
+  const page = find(staticPages[route] || "WebPage");
+  assert.equal(page?.url, url, route);
+  assert.equal(page.description, description);
+  assert.equal(page.primaryImageOfPage.url, image);
+  assert.equal(find("Person").name, site.author);
+  assert.equal(find("WebSite").publisher["@id"], find("Person")["@id"]);
+  assert.equal(page.isPartOf["@id"], find("WebSite")["@id"]);
+  if (route === "/process/")
+    assert.equal(find("Service").provider["@id"], find("Person")["@id"]);
+  if (route !== "/") {
+    const trail = find("BreadcrumbList");
+    assert.equal(page.breadcrumb["@id"], trail["@id"]);
+    const parents = articles.has(route)
+      ? [origin + "/", origin + "/articles/"]
+      : [origin + "/"];
+    assert.deepEqual(
+      trail.itemListElement.map((item) => item.item),
+      [...parents, url],
+    );
+  }
+
+  const post = articles.get(route);
+  assert.equal(meta("og:type"), post ? "article" : "website");
+  if (post) {
+    const schema = find("BlogPosting");
+    assert.equal(page.mainEntity["@id"], schema["@id"]);
+    assert.equal(schema.author["@id"], find("Person")["@id"]);
+    assert.equal(schema.publisher["@id"], find("Person")["@id"]);
+    assert.equal(schema.mainEntityOfPage["@id"], page["@id"]);
+    assert.equal(schema.headline, heading);
+    assert.equal(heading, post.title.trim().replace(/\s+/g, " "));
+    assert.equal(
+      title,
+      (post.seoTitle || post.title) + " | " + site.shortTitle,
+    );
+    assert.equal(schema.description, description);
+    assert.equal(schema.image[0], image);
+    assert.equal(
+      meta("article:author"),
+      new URL(one('main [rel="author"]').attr("href"), url).href,
+    );
+    assert.equal(schema.articleSection, meta("article:section"));
+    assert(
+      $(".blog-post-content-article-date")
+        .text()
+        .includes(schema.articleSection),
+    );
+    const published = new Date(post.date).toISOString();
+    const updated = post.updated
+      ? new Date(post.updated).toISOString()
+      : undefined;
+    assert.equal(schema.datePublished, published, route);
+    assert.equal(schema.dateModified, updated, route);
+    assert.equal(meta("article:published_time"), published);
+    if (updated) {
+      assert(updated >= published, route);
+      assert.equal(meta("article:modified_time"), updated);
+    } else assert.equal($('meta[property="article:modified_time"]').length, 0);
+    const visible = $(".blog-post-content-article-date time")
+      .map((_, el) => new Date($(el).attr("datetime")).toISOString())
+      .get();
+    assert.deepEqual(visible, [published, updated].filter(Boolean), route);
+    assert.equal(lastmod, updated || published, route + ": sitemap lastmod");
+    assert.equal(
+      $(".post-thumbnail img").length,
+      post.thumbnail && !post.hideFeaturedImage ? 1 : 0,
+      route,
+    );
+    const howTo = find("HowTo");
+    assert.equal(Boolean(howTo), Boolean(post.steps?.length));
+    if (howTo) {
+      guides++;
+      const links = $(".guide-steps a");
+      assert(
+        howTo.step.length >= 3 && links.length === howTo.step.length,
+        route,
+      );
+      howTo.step.forEach((step, index) => {
+        const link = links.eq(index);
+        const fragment = link.attr("href");
+        assert.equal(step.position, index + 1);
+        assert.equal(step.url, url + fragment);
+        assert.equal(step.text, link.text());
+        assert.equal(step.name, one(".blog-post-content " + fragment).text());
+        assert(markdown.includes(step.url));
+      });
+    }
+  }
+  if (staticPages[route] === "CollectionPage") {
+    const selectors = {
+      "/articles/": ".article-card a",
+      "/projects/": "main h2 a",
+      "/blogroll/": ".reading-card__link",
+    };
+    const urls = $(selectors[route])
+      .map((_, el) => new URL($(el).attr("href"), url).href)
+      .get();
+    assert.deepEqual(
+      find("ItemList").itemListElement.map((item) => new URL(item.url).href),
+      urls,
+      route,
+    );
+  }
+  anchors.set(
+    route,
+    new Set(
+      $("[id]")
+        .map((_, el) => el.attribs.id)
+        .get(),
+    ),
+  );
+  for (const el of $("a[href]")) {
+    const target = new URL($(el).attr("href"), url);
+    if (target.origin !== origin) continue;
+    if (target.pathname.startsWith("/assets/")) {
+      checkAsset(target.href, route);
+      continue;
+    }
+    assert(inbound.has(target.pathname), route + " links to " + target.href);
+    if (target.hash) fragments.push(target);
+    if (target.pathname !== route && $(el).closest("main").length)
+      inbound.get(target.pathname).add(route);
+  }
+  for (const img of $("img")) {
+    checkAsset($(img).attr("src"), route);
+    if ($(img).attr("srcset")) {
+      assert(
+        Number($(img).attr("width")) > 0 && Number($(img).attr("height")) > 0,
+        route,
+      );
+      assert($(img).attr("sizes"), route);
+    }
+    for (const candidate of ($(img).attr("srcset") || "")
+      .split(",")
+      .filter(Boolean)) {
+      checkAsset(candidate.trim().split(/\s+/)[0], route);
+    }
+  }
+}
+for (const url of fragments)
+  assert(
+    anchors.get(url.pathname).has(decodeURIComponent(url.hash.slice(1))),
+    "Missing heading " + url.href,
+  );
+for (const [target, sources] of inbound) {
+  assert(sources.size, "No main content links to " + target);
+}
+const isolated = [...articles.keys()].filter(
+  (route) =>
+    inbound.get(route).size === 1 && inbound.get(route).has("/articles/"),
 );
-assert(
-  hasFeaturedImage(article),
-  "existing articles should keep their featured headers",
-);
-assert(
-  !tags(rexArticle, "img").some(
-    (tag) => attribute(tag, "src") === rexCardImage,
-  ),
-  "Rex card image should stay outside the article body",
-);
-assert.strictEqual(
-  tags(rexArticle, "img").filter(
-    (tag) =>
-      attribute(tag, "src") === "/assets/rex-superlogical-screenshot.webp",
-  ).length,
-  1,
-  "Rex should retain its existing inline screenshot exactly once",
-);
-assert.strictEqual(
-  meta(rexArticle, "og:image"),
-  `https://edwardsmoses.com${rexCardImage}`,
-  "Rex social previews should use its card image",
-);
-assert(
-  fs.existsSync(publicPath("assets", "rex-superlogical-card.png")),
-  "Rex card image should be copied to the built site",
+console.log(
+  articles.size +
+    " articles, " +
+    guides +
+    " step-by-step guides. Articles linked only from the index: " +
+    isolated.length,
 );
 
-const remoteImageArticle = readPublic(
-  "personal-git-alias-faster-git-workflow",
-  "index.html",
+for (const file of ["404.html", "404/index.html", "admin/index.html"]) {
+  const $ = load(read(file));
+  assert.match($("meta[name=robots]").attr("content"), /noindex/);
+  assert.equal(
+    $('script[type="application/ld+json"], link[rel=alternate]').length,
+    0,
+  );
+}
+const redirects = read("_redirects")
+  .split("\n")
+  .map((line) => line.trim().split(/\s+/));
+for (const post of posts.filter((post) => post.externalLink)) {
+  assert(
+    redirects.some(
+      ([from, to, status]) =>
+        from === post.path && to === post.externalLink && status === "301",
+    ),
+  );
+  assert(!fs.existsSync(output(post.path, "index.html")));
+}
+
+const home = read("index.html");
+assert(
+  home.includes("G-KPS455BYW5") &&
+    !home.includes("UA-86119661-11") &&
+    !home.includes("5392885394"),
 );
-assert.strictEqual(
-  meta(remoteImageArticle, "og:image"),
+assert.equal(load(home)("head title").text(), site.title);
+const socialImage = (route) =>
+  load(read(route, "index.html"))('meta[property="og:image"]').attr("content");
+assert.equal(socialImage("/"), origin + site.image);
+assert.equal(
+  socialImage("/behind-the-scenes-working-with-me-as-my-client/"),
+  origin + site.image,
+);
+assert.equal(
+  socialImage("/personal-git-alias-faster-git-workflow/"),
   "https://miro.medium.com/max/1400/1*oMC83-7fB27k1tTMxDfRaQ.png",
 );
-
-const svgThumbnailArticle = readPublic(
-  "behind-the-scenes-working-with-me-as-my-client",
-  "index.html",
+assert.equal(
+  socialImage("/implementing-2fa-totp-with-remix/"),
+  origin + "/assets/totp/edwardsmoses.com_pexels-zulfugarkarimov-33440144.jpg",
 );
-assert.strictEqual(
-  meta(svgThumbnailArticle, "og:image"),
-  "https://edwardsmoses.com/assets/edwardsmoses-og-card.jpg",
+const rex = load(read("how-i-use-rex-with-codex/index.html"));
+assert.equal(
+  rex('img[src="/assets/rex-superlogical-screenshot.webp"]').length,
+  1,
 );
-
-const notFound = readPublic("404.html");
-assert.strictEqual(meta(notFound, "robots"), "noindex, follow");
-assert.strictEqual(
-  jsonLd(notFound).length,
-  0,
-  "noindex pages should not emit JSON-LD",
+assert.equal(rex('img[src="/assets/rex-superlogical-card.png"]').length, 0);
+assert.equal(
+  socialImage("/how-i-use-rex-with-codex/"),
+  origin + "/assets/rex-superlogical-card.png",
 );
-
-for (const html of [home, about, articles, article, remoteImageArticle]) {
-  assert(
-    !html.includes("https://edwardsmoses.com//"),
-    "double-slash site URL found",
-  );
-  assert(
-    !html.includes("https://edwardsmoses.com/https://"),
-    "external URL was prefixed with the site URL",
-  );
-}
-
-assert(
-  !fs.existsSync(
-    publicPath("achieving-the-ckad-kubernetes-cert", "index.html"),
-  ),
-  "external CKAD placeholder was generated as an indexable page",
+assert.equal(
+  load(read("articles/index.html"))(
+    'img[src="/assets/rex-superlogical-card.png"]',
+  ).length,
+  1,
+);
+const latest = posts.slice(0, 3);
+const cards = load(home);
+assert.deepEqual(
+  cards(".writing-row img")
+    .map((_, el) => el.attribs.src)
+    .get(),
+  latest.map((post) => post.thumbnail).filter(Boolean),
 );
 assert(
-  !fs.existsSync(publicPath("interview-with-go-solo", "index.html")),
-  "external GoSolo placeholder was generated as an indexable page",
-);
-
-const redirects = readPublic("_redirects");
-assert(
-  /\/achieving-the-ckad-kubernetes-cert\s+https:\/\/www\.credly\.com\/badges\/0c002800-de62-452f-8ca6-cf0e9cb260f1\s+301/.test(
-    redirects,
+  read("markdown/implementing-2fa-totp-with-remix/index.md").includes(
+    "npx create-react-router@latest totp-demo",
   ),
 );
-assert(
-  /\/interview-with-go-solo\s+https:\/\/gosolo\.subkit\.com\/edwards-moses\/\s+301/.test(
-    redirects,
-  ),
+console.log(
+  "SEO checks passed for " + pages.length + " HTML and Markdown pairs.",
 );
-
-const sitemapIndex = readPublic("sitemap-index.xml");
-assert(sitemapIndex.includes("https://edwardsmoses.com/sitemap-0.xml"));
-
-const sitemap = readPublic("sitemap-0.xml");
-assert(!sitemap.includes("<changefreq>"));
-assert(!sitemap.includes("<priority>"));
-assert(!sitemap.includes("/achieving-the-ckad-kubernetes-cert"));
-assert(!sitemap.includes("/interview-with-go-solo"));
-assert(!sitemap.includes("/404"));
-assert(sitemap.includes("<lastmod>2026-04-12T23:59:59.203Z</lastmod>"));
-
-const articleDescriptions = fs
-  .readdirSync(path.join(root, "_data", "blog"))
-  .filter((fileName) => fileName.endsWith(".md"))
-  .map((fileName) =>
-    fs.readFileSync(path.join(root, "_data", "blog", fileName), "utf8"),
-  )
-  .filter((source) => !/^externalLink:/m.test(source))
-  .map((source) => source.match(/^path:\s*(\S+)/m)[1].replace(/^\/|\/$/g, ""))
-  .map((articlePath) =>
-    meta(readPublic(articlePath, "index.html"), "description"),
-  );
-assert.strictEqual(
-  new Set(articleDescriptions).size,
-  articleDescriptions.length,
-  "article meta descriptions should be distinct",
-);
-
-console.log("SEO output checks passed.");

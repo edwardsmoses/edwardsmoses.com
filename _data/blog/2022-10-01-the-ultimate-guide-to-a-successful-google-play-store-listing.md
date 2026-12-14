@@ -1,9 +1,11 @@
 ---
 template: BlogPost
+topics: [App releases, Android]
+seoTitle: "Google Play Store listing checklist"
 path: /ultimate-checklist-for-successful-google-play-store-listing
 date: 2022-10-01T11:47:26.790Z
 title: The Ultimate Checklist To A Successful Google Play Store Listing
-metaDescription: "A practical Google Play listing checklist: store listing details, screenshots, privacy, and review-ready submission."
+metaDescription: "Prepare your Google Play listing with a checklist for descriptions, icons, screenshots, pricing, contact details and the privacy policy URL."
 thumbnail: /assets/pathum-danthanarayana-t8tomke6xzu-unsplash.jpg
 ---
 
@@ -84,4 +86,4 @@ If your application collects any personal information, or if it's designed for c
 
 ## Conclusion
 
-That concludes the checklist to get your app listed on the Google Play store. If you're publishing your app to the Apple App store, here's a similar [checklist](https://edwardsmoses.com/guide-to-your-apple-store-listing) that would be helpful.
+That concludes the checklist to get your app listed on the Google Play store. If you're publishing your app to the Apple App store, here's a similar [checklist](https://edwardsmoses.com/guide-to-your-apple-store-listing/) that would be helpful.

@@ -1,5 +1,24 @@
 ---
 template: BlogPost
+topics: [Authentication, Remix]
+steps:
+  - id: getting-started
+    text: Create the demo app.
+  - id: installing-the-packages
+    text: Install the packages for TOTP and QR codes.
+  - id: setting-up-the-demo-database
+    text: Prepare the user record for the demo.
+  - id: session-helpers
+    text: Set up the session helpers.
+  - id: building-the-login-route
+    text: Build the login route.
+  - id: generating-the-qr-code-and-turning-on-2fa
+    text: Show the QR code and confirm the first authenticator code.
+  - id: verifying-the-totp-code-during-login
+    text: Check the second factor during login.
+  - id: testing-the-flow
+    text: Test enrollment and sign-in.
+seoTitle: "Add TOTP two-factor authentication to a Remix app"
 path: /implementing-2fa-totp-with-remix
 date: 2026-04-12T23:59:59.203Z
 title: Implementing Two-Factor Authentication (2FA) with TOTP in a Remix app

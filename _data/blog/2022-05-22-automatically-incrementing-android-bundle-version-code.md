@@ -1,9 +1,10 @@
 ---
 template: BlogPost
+topics: [App releases, Android]
 path: /auto-incrementing-version-code-for-android
 date: 2022-05-22T00:51:52.613Z
 title: Automatically Incrementing Android Bundle Version Code
-metaDescription: Automatically bump Android versionCode in CI so Play Store uploads never fail on version conflicts.
+metaDescription: "Use increment.build in a Gradle script to set a new Android versionCode each time you build an app bundle."
 thumbnail: /assets/w7rq7.png
 ---
 When uploading Android bundles (.aab) file to the Playstore, it's important that the Version code be higher than a previously uploaded bundle.

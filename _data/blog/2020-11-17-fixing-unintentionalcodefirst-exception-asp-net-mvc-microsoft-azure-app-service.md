@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [ASP.NET MVC]
+seoTitle: "Fix UnintentionalCodeFirstException on Azure App Service"
 path: /unintentionalCodeFirstException-on-azure-appservice/
 date: 2020-11-17T13:45:45.030Z
 title: >-

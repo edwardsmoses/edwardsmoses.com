@@ -1,6 +1,8 @@
 import React from "react";
 import { graphql, useStaticQuery } from "gatsby";
 import { Helmet } from "react-helmet";
+import { markdownPath, pagePath } from "../lib/public-content";
+import images from "../../.cache/responsive-images.json";
 
 const cleanDescription = (value) => value?.replace(/\s+/g, " ").trim();
 
@@ -29,6 +31,7 @@ export const Seo = ({
   noIndex = false,
   pageType = "WebPage",
   pathname = "/",
+  service,
   title,
 }) => {
   const {
@@ -55,31 +58,23 @@ export const Seo = ({
   `);
 
   const siteUrl = siteMetadata.siteUrl.replace(/\/$/, "");
-  const withTrailingSlash = (url) => {
-    const [base, hash] = url.split("#");
-    if (base === siteUrl || base === `${siteUrl}/`)
-      return `${siteUrl}/` + (hash ? `#${hash}` : "");
-    const slashed = base.endsWith("/") ? base : `${base}/`;
-    return hash ? `${slashed}#${hash}` : slashed;
-  };
-  const canonicalUrl = withTrailingSlash(
-    absoluteUrl(siteUrl, article?.path || pathname)
-  );
+  const route = pagePath(article?.path || pathname);
+  const canonicalUrl = absoluteUrl(siteUrl, route);
+  const section = article?.topics?.[0] || "Articles";
   const pageTitle = article?.title || title;
   const metaTitle = pageTitle
-    ? `${pageTitle} | ${siteMetadata.shortTitle}`
+    ? `${article?.seoTitle || pageTitle} | ${siteMetadata.shortTitle}`
     : siteMetadata.title;
   const metaDescription =
     cleanDescription(
-      description || article?.description || article?.metaDescription
+      description || article?.description || article?.metaDescription,
     ) || siteMetadata.description;
   const requestedImage = image || article?.thumbnail || siteMetadata.image;
   const socialImage = /\.svg(?:[?#]|$)/i.test(requestedImage)
     ? siteMetadata.image
     : requestedImage;
   const imageUrl = absoluteUrl(siteUrl, socialImage);
-  const defaultImageUrl = absoluteUrl(siteUrl, siteMetadata.image);
-  const usesDefaultOgCard = imageUrl === defaultImageUrl;
+  const preview = images[socialImage];
   const publishedAt = isoDate(article?.date);
   const modifiedAt = isoDate(article?.updated);
   const personId = `${siteUrl}/#person`;
@@ -88,7 +83,7 @@ export const Seo = ({
   const articleId = article ? `${canonicalUrl}#article` : undefined;
   const personImageUrl = absoluteUrl(
     siteUrl,
-    siteMetadata.personImage || siteMetadata.image
+    siteMetadata.personImage || siteMetadata.image,
   );
 
   const person = {
@@ -127,7 +122,7 @@ export const Seo = ({
     description: metaDescription,
     inLanguage: "en",
     isPartOf: { "@id": websiteId },
-    about: { "@id": personId },
+    author: { "@id": personId },
     primaryImageOfPage: {
       "@type": "ImageObject",
       url: imageUrl,
@@ -135,10 +130,24 @@ export const Seo = ({
   };
 
   if (pageType === "ProfilePage" || pageType === "AboutPage") {
+    webpage.about = { "@id": personId };
     webpage.mainEntity = { "@id": personId };
   }
 
   const graph = [person, website, webpage];
+
+  if (service) {
+    const serviceId = `${canonicalUrl}#service`;
+    webpage.mainEntity = { "@id": serviceId };
+    graph.push({
+      "@type": "Service",
+      "@id": serviceId,
+      name: service,
+      url: canonicalUrl,
+      description: metaDescription,
+      provider: { "@id": personId },
+    });
+  }
 
   if (article) {
     webpage.mainEntity = { "@id": articleId };
@@ -148,6 +157,8 @@ export const Seo = ({
       url: canonicalUrl,
       headline: article.title,
       name: article.title,
+      articleSection: section,
+      keywords: article.topics,
       description: metaDescription,
       image: [imageUrl],
       inLanguage: "en",
@@ -155,24 +166,45 @@ export const Seo = ({
       isPartOf: { "@id": websiteId },
       author: { "@id": personId },
       publisher: { "@id": personId },
+      ...(article.steps?.length && {
+        hasPart: { "@id": `${canonicalUrl}#guide` },
+      }),
       ...(publishedAt ? { datePublished: publishedAt } : {}),
       ...(modifiedAt ? { dateModified: modifiedAt } : {}),
     });
+    if (article.steps?.length) {
+      graph.push({
+        "@type": "HowTo",
+        "@id": `${canonicalUrl}#guide`,
+        name: article.title,
+        description: metaDescription,
+        image: imageUrl,
+        author: { "@id": personId },
+        step: article.steps.map(({ id, name, text }, index) => ({
+          "@type": "HowToStep",
+          position: index + 1,
+          name,
+          text,
+          url: `${canonicalUrl}#${id}`,
+        })),
+      });
+    }
   }
 
   if (collectionItems?.length) {
-    const itemListId = `${canonicalUrl}#articles`;
+    const itemListId = `${canonicalUrl}#items`;
     webpage.mainEntity = { "@id": itemListId };
     graph.push({
       "@type": "ItemList",
       "@id": itemListId,
+      numberOfItems: collectionItems.length,
       itemListElement: collectionItems.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: item.title,
         url: item.externalLink
           ? absoluteUrl(siteUrl, item.externalLink)
-          : withTrailingSlash(absoluteUrl(siteUrl, item.path)),
+          : absoluteUrl(siteUrl, pagePath(item.path)),
       })),
     });
   }
@@ -203,6 +235,7 @@ export const Seo = ({
       item: canonicalUrl,
     });
 
+    webpage.breadcrumb = { "@id": `${canonicalUrl}#breadcrumb` };
     graph.push({
       "@type": "BreadcrumbList",
       "@id": `${canonicalUrl}#breadcrumb`,
@@ -213,18 +246,35 @@ export const Seo = ({
   return (
     <Helmet htmlAttributes={{ lang: "en" }}>
       <title>{metaTitle}</title>
-      <link rel="canonical" href={canonicalUrl} />
+      {!noIndex && <link rel="canonical" href={canonicalUrl} />}
+      {!noIndex && (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={absoluteUrl(siteUrl, markdownPath(route))}
+        />
+      )}
       <meta name="description" content={metaDescription} />
       <meta name="author" content={siteMetadata.author} />
-      {noIndex && <meta name="robots" content="noindex, follow" />}
+      <meta
+        name="robots"
+        content={noIndex ? "noindex, follow" : "max-image-preview:large"}
+      />
 
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
       <meta property="og:type" content={article ? "article" : "website"} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={imageUrl} />
-      {usesDefaultOgCard && <meta property="og:image:width" content="1200" />}
-      {usesDefaultOgCard && <meta property="og:image:height" content="630" />}
+      {preview && (
+        <meta property="og:image:width" content={String(preview.width)} />
+      )}
+      {preview && (
+        <meta property="og:image:height" content={String(preview.height)} />
+      )}
+      {preview && (
+        <meta property="og:image:type" content={`image/${preview.format}`} />
+      )}
       <meta
         property="og:image:alt"
         content={pageTitle || siteMetadata.shortTitle}
@@ -246,6 +296,10 @@ export const Seo = ({
       {publishedAt && (
         <meta property="article:published_time" content={publishedAt} />
       )}
+      {article && (
+        <meta property="article:author" content={`${siteUrl}/about/`} />
+      )}
+      {article && <meta property="article:section" content={section} />}
       {modifiedAt && (
         <meta property="article:modified_time" content={modifiedAt} />
       )}
@@ -255,7 +309,7 @@ export const Seo = ({
           {JSON.stringify({
             "@context": "https://schema.org",
             "@graph": graph,
-          })}
+          }).replace(/</g, "\\u003c")}
         </script>
       )}
     </Helmet>

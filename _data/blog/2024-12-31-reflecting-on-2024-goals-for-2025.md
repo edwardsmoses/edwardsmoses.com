@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Year in review]
 path: /reflecting-on-2024-goals-for-2025
 date: 2024-12-31T13:13:13.13Z
 title: Reflecting on 2024 - My Goals and Aspirations for 2025
@@ -16,7 +17,7 @@ Per tradition, I’ll start with the most significant event of this year: learni
 
 ## Work
 
-As mentioned, in the [last year end review](https://edwardsmoses.com/reflecting-on-2022-goals-for-2023) I did, full-time freelancing has been my thing for a while now, and it has been incredibly rewarding in terms of opportunities it has offered, and gratefully, it has become relatively easier financially as well, I hope to continue this run of form into the new year as well. 
+As mentioned, in the [last year end review](https://edwardsmoses.com/reflecting-on-2022-goals-for-2023/) I did, full-time freelancing has been my thing for a while now, and it has been incredibly rewarding in terms of opportunities it has offered, and gratefully, it has become relatively easier financially as well, I hope to continue this run of form into the new year as well.
 
 I mentioned last time that I got into Toptal. While I’ve had the chance to work with some fantastic clients there, it hasn’t turned into long-term partnerships the way I hoped. Interestingly, Upwork has been my biggest force multiplier, letting me cultivate long-term relationships that keep me busy. I’m truly grateful for that.
 

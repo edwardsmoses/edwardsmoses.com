@@ -1,12 +1,24 @@
 [build]
   publish = "public"
-  command = "npm run build"
+  command = "npm run build && npm run test:seo"
 
 [build.environment]
   NODE_VERSION = "24"
 
 [[plugins]]
   package = "netlify-plugin-gatsby-cache"
+
+# Netlify enables its Gatsby adapter in hosted builds and disables gatsby-plugin-netlify.
+[[headers]]
+  for = "/markdown/*"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/offline-plugin-app-shell-fallback/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
 
 [[redirects]]
   from = "/sitemap.xml"

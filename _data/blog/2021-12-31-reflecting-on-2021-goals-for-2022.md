@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Year in review]
 path: /reflecting-on-2021-goals-for-2022
 date: 2021-12-31T09:08:54.808Z
 title: Reflecting on 2021 - My Goals for 2022

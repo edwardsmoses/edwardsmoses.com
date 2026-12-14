@@ -1,5 +1,6 @@
 import React from "react";
 import Layout from "../components/layout";
+import ResponsiveImage from "../components/responsive-image";
 import { Seo } from "../components/seo";
 
 const ContactPage = () => {
@@ -12,12 +13,16 @@ const ContactPage = () => {
         pageType="ContactPage"
       />
       <div className="two-grids -contact">
-        <div
-          className="post-thumbnail"
-          style={{ backgroundImage: `url('/assets/i.JPG')`, marginBottom: 0 }}
-        >
-          <h1 className="post-title">Get in Touch</h1>
-          <p>Let me help you kick start your next project &rarr;</p>
+        <div className="post-thumbnail">
+          <ResponsiveImage variant="portrait" src="/assets/i.JPG" />
+          <h1 className="post-title">Contact Edwards Moses</h1>
+          <p>Tell me about your React or React Native project.</p>
+          <p>
+            <a href="https://calendly.com/edwardsmoses/30min">
+              Book a 30-minute call
+            </a>{" "}
+            or <a href="mailto:hi@edwardsmoses.com">email me</a>.
+          </p>
         </div>
         <div>
           <form

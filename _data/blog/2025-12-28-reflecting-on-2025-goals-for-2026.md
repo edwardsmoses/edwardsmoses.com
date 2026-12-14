@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Year in review, Consulting]
 path: /reflecting-on-2025-goals-for-2026
 date: 2025-12-28T08:41:13.13Z
 title: Reflecting on 2025 - Year in Review
@@ -13,7 +14,7 @@ thumbnail: >-
 It's the end of the year again, and 30 draws ever closer; I'm not sure how to feel about that yet, but there's no stopping time. 
 
 Anyways, as always, let's get to it, the year is winding down, let's reflect on 2025 and plan for 2026. 
-If you read the [2024](https://edwardsmoses.com/reflecting-on-2024-goals-for-2025) version of this, you would notice the same structure, pardon me, I just did a copy-paste of last year, and started editing from there :-)
+If you read the [2024](https://edwardsmoses.com/reflecting-on-2024-goals-for-2025/) version of this, you would notice the same structure, pardon me, I just did a copy-paste of last year, and started editing from there :-)
 
 
 Per tradition, I'll start with the most significant event of the year: traveling out of my home country, Nigeria, for the first time, and the perspective shift was… interesting, nothing dramatic, but living in a different environment definitely gives one that "hmm, so this is different" moment. 
@@ -67,7 +68,7 @@ Anyways, move aside reflecting .) The wedding was a blast! I wish them the very 
 
 ## 2025
 
-As I did last year, looking at the [goals](https://edwardsmoses.com/reflecting-on-2024-goals-for-2025#2025:~:text=them%20in%202025.-,2025,-A%20new%20year) I set for this year: 
+As I did last year, looking at the [goals](https://edwardsmoses.com/reflecting-on-2024-goals-for-2025/#2025) I set for this year:
 
 - ~~Re-certify my certificates, especially my expiring Google Cloud and Stripe certification~~
 - ~~Take my Kubernetes certification~~

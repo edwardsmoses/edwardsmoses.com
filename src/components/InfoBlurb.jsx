@@ -1,6 +1,7 @@
 import React from "react";
 import { OutboundLink } from "gatsby-plugin-google-gtag";
 import { Link } from "gatsby";
+import ResponsiveImage from "./responsive-image";
 import { useABTest } from "../hooks/useABTest";
 import { WebsiteCopy } from "../copy/copy-constants";
 
@@ -21,8 +22,12 @@ export const InfoBlurb = () => {
                 <div className="max-w-2xl mx-auto lg:max-w-5xl">
                   <div className="max-w-2xl">
                     <a aria-label="Home" className="block w-20 h-20 origin-left pointer-events-auto" href="/">
-                      <img
+                      <ResponsiveImage
+                        variant="avatar"
                         src="/assets/i.JPG"
+                        loading="lazy"
+                        width="80"
+                        height="80"
                         alt="Edwards Moses - Web & Mobile — React & React Native Consultant"
                         className="object-cover w-20 h-20 bg-blue-900 rounded-full image-outline"
                       />
@@ -46,7 +51,7 @@ export const InfoBlurb = () => {
                         projects
                       </OutboundLink>{" "}
                       and{" "}
-                      <Link to="/articles" className="underline underline-offset-4">
+                      <Link to="/articles/" className="underline underline-offset-4">
                         articles
                       </Link>{" "}
                       to see what I've been up to lately.

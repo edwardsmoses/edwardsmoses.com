@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [Payments, React Native]
+seoTitle: "Braintree payments in React Native, Expo and Node.js"
 path: /braintree-payment-integration-react-native-expo
 date: 2022-08-04T07:52:56.482Z
 title: Integrating the Braintree Payment solution in React Native/Expo and Node.js

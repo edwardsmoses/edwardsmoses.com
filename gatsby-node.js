@@ -1,10 +1,35 @@
 const path = require(`path`);
+const {
+  isPublished,
+  pagePath,
+  relatedArticles,
+} = require("./src/lib/public-content");
+const { prepareImages } = require("./scripts/responsive-images");
+const site = require("./site-meta-data.json");
+
+exports.onCreateNode = ({ node, actions }) => {
+  if (node.internal.type === "MarkdownRemark") {
+    actions.createNodeField({
+      node,
+      name: "published",
+      value: isPublished(node.frontmatter),
+    });
+  }
+};
 
 exports.createSchemaCustomization = ({ actions }) => {
   actions.createTypes(`
     type MarkdownRemarkFrontmatter {
+      draft: Boolean
+      seoTitle: String
+      topics: [String!]
+      steps: [GuideStep!]
       hideFeaturedImage: Boolean
       updated: Date @dateformat
+    }
+    type GuideStep {
+      id: String!
+      text: String!
     }
   `);
 };
@@ -16,14 +41,17 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
 
   const result = await graphql(`
     {
-      allMarkdownRemark(sort: { frontmatter: { date: DESC } }, limit: 1000) {
-        edges {
-          node {
-            id
-            frontmatter {
-              externalLink
-              path
-            }
+      allMarkdownRemark(
+        filter: { fields: { published: { eq: true } } }
+        sort: { frontmatter: { date: DESC } }
+      ) {
+        nodes {
+          frontmatter {
+            externalLink
+            path
+            title
+            topics
+            thumbnail
           }
         }
       }
@@ -32,17 +60,31 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
 
   // Handle errors
   if (result.errors) {
-    reporter.panicOnBuild(`Error while running GraphQL query.`);
+    reporter.panicOnBuild("Could not load articles", result.errors);
     return;
   }
 
-  result.data.allMarkdownRemark.edges.forEach(({ node }) => {
-    const { externalLink, path: pagePath } = node.frontmatter;
+  const posts = result.data.allMarkdownRemark.nodes.map(
+    (node) => node.frontmatter,
+  );
+  const articles = posts.filter((post) => !post.externalLink);
+  const socialImages = await prepareImages([
+    site.personImage,
+    site.image,
+    "/assets/edwards_moses_avatar.png",
+    ...posts.map((post) => post.thumbnail),
+  ]);
+  const seen = new Set();
 
-    if (externalLink) {
+  posts.forEach((post) => {
+    const url = pagePath(post.path);
+    if (seen.has(url)) reporter.panicOnBuild(`Duplicate article path ${url}`);
+    seen.add(url);
+
+    if (post.externalLink) {
       createRedirect({
-        fromPath: pagePath,
-        toPath: externalLink,
+        fromPath: post.path,
+        toPath: post.externalLink,
         isPermanent: true,
         redirectInBrowser: true,
       });
@@ -50,10 +92,12 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     }
 
     createPage({
-      path: pagePath,
+      path: url,
       component: blogPostTemplate,
       context: {
-        frontmatterPath: pagePath,
+        frontmatterPath: post.path,
+        related: relatedArticles(post, articles),
+        socialImage: socialImages[post.thumbnail],
       },
     });
   });

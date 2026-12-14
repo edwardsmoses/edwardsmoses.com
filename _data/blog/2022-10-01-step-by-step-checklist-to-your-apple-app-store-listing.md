@@ -1,9 +1,11 @@
 ---
 template: BlogPost
+topics: [App releases, iOS]
+seoTitle: "Apple App Store listing checklist"
 path: /guide-to-your-apple-store-listing
 date: 2022-10-01T12:06:34.028Z
 title: Step-by-Step Checklist to your Apple App Store Listing
-metaDescription: "A practical App Store listing checklist: metadata, screenshots, privacy, and review-ready submission details."
+metaDescription: "Prepare your App Store listing with a checklist for the title, keywords, pricing, screenshots, review contact and required URLs."
 thumbnail: /assets/maulik-sutariya-ztl-f6mxcis-unsplash.jpg
 ---
 
@@ -102,4 +104,4 @@ You could use your own EULA or use the [default one from Apple.](https://www.app
 
 ## Conclusion
 
-That concludes the checklist to get your app listed on the Apple App store. If you're publishing your app to the Google Play store, here's a similar [checklist](https://edwardsmoses.com/ultimate-checklist-for-successful-google-play-store-listing) that would be helpful.
+That concludes the checklist to get your app listed on the Apple App store. If you're publishing your app to the Google Play store, here's a similar [checklist](https://edwardsmoses.com/ultimate-checklist-for-successful-google-play-store-listing/) that would be helpful.
