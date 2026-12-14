@@ -1,6 +1,9 @@
 // Shared by Gatsby's build hooks, page components and output checks.
 function pagePath(path) {
-  return path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}/`;
+  // Netlify permanently redirects mixed-case HTML paths to lowercase.
+  return path === "/"
+    ? "/"
+    : `/${path.toLowerCase().replace(/^\/+|\/+$/g, "")}/`;
 }
 
 function markdownPath(path) {
