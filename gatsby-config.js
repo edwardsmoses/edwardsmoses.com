@@ -119,18 +119,7 @@ module.exports = {
         trackPageViewsAs: "Page view",
       },
     },
-    {
-      resolve: "gatsby-plugin-netlify",
-      options: {
-        headers: {
-          "/markdown/*": [
-            "Content-Type: text/markdown; charset=utf-8",
-            "X-Robots-Tag: noindex",
-          ],
-          "/offline-plugin-app-shell-fallback/*": ["X-Robots-Tag: noindex"],
-        },
-      },
-    },
+    "gatsby-plugin-netlify",
     {
       resolve: `gatsby-plugin-sitemap`,
       options: {

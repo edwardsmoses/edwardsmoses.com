@@ -57,10 +57,17 @@ assert(
   read("robots.txt").includes("Sitemap: " + origin + "/sitemap-index.xml"),
 );
 assert(read("robots.txt").includes("Disallow: /admin"));
-assert.match(
-  read("_headers"),
-  /\/markdown\/\*\s+Content-Type: text\/markdown; charset=utf-8\s+X-Robots-Tag: noindex/,
+const netlify = fs.readFileSync(
+  path.join(__dirname, "../netlify.toml"),
+  "utf8",
 );
+const headers = netlify.split("[[headers]]").slice(1);
+for (const route of ["/markdown/*", "/offline-plugin-app-shell-fallback/*"]) {
+  const rule = headers.find((entry) => entry.includes('for = "' + route + '"'));
+  assert(rule?.includes('X-Robots-Tag = "noindex"'), route + ": noindex");
+  if (route === "/markdown/*")
+    assert(rule.includes('Content-Type = "text/markdown; charset=utf-8"'));
+}
 assert(read("sitemap-index.xml").includes(origin + "/sitemap-0.xml"));
 assert(!/<changefreq>|<priority>/.test(read("sitemap-0.xml")));
 

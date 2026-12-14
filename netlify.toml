@@ -8,6 +8,18 @@
 [[plugins]]
   package = "netlify-plugin-gatsby-cache"
 
+# Netlify enables its Gatsby adapter in hosted builds and disables gatsby-plugin-netlify.
+[[headers]]
+  for = "/markdown/*"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/offline-plugin-app-shell-fallback/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 [[redirects]]
   from = "/sitemap.xml"
   to = "/sitemap-index.xml"
