@@ -36,15 +36,15 @@ const Navigation = ({ home = false }) => {
         </Link>
       )}
 
-      <Link to="/articles" className="navigation-link">
+      <Link to="/articles/" className="navigation-link">
         Articles
       </Link>
 
-      <Link to="/blogroll" className="navigation-link">
+      <Link to="/blogroll/" className="navigation-link">
         Reading
       </Link>
 
-      <Link to="/about" className="navigation-link">
+      <Link to="/about/" className="navigation-link">
         About
       </Link>
 

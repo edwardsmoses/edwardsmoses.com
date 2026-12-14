@@ -1,13 +1,15 @@
 import React from "react";
+import { Link } from "gatsby";
 import { Seo } from "../components/seo";
 import Layout from "../components/layout";
+import ResponsiveImage from "../components/responsive-image";
 
 const AboutPage = () => {
   return (
     <Layout>
       <Seo
         title="About — React & React Native Consultant"
-        description="Edwards Moses is a Lagos-based software consultant with a decade building React, React Native, and full-stack products across eCommerce, logistics, eLearning, and more."
+        description="Meet Edwards Moses, a Lagos-based software consultant with a decade of experience building web and mobile apps for retail, education and logistics."
         pathname="/about/"
         pageType="AboutPage"
       />
@@ -16,11 +18,11 @@ const AboutPage = () => {
           <div className="grid grid-cols-1 gap-y-16 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-y-12">
             <div className="lg:pl-20">
               <div className="max-w-xs px-2.5 lg:max-w-none">
-                <img
+                <ResponsiveImage
+                  variant="portrait"
                   src="/assets/i.JPG"
-                  alt="Edwards Moses - Web & Mobile — React & React Native Consultant"
+                  alt="Edwards Moses"
                   className="object-cover aspect-square rounded-2xl bg-zinc-100 image-outline shadow-2xl shadow-zinc-900/10"
-                  loading="lazy"
                 />
               </div>
             </div>
@@ -37,10 +39,10 @@ const AboutPage = () => {
                   Retail, and many others).
                 </p>
                 <p>
-                  I spend my days as a freelancer Software Developer, working
-                  with teams to produce amazing products to customer-centric
-                  problems. From conception through to completion, I love seeing
-                  how an idea evolves into an app in the hands of the users.
+                  These days I work with founders and teams on React and React
+                  Native apps. You can read about{" "}
+                  <Link to="/process/">how I work with clients</Link> or take a
+                  look at <Link to="/projects/">my projects</Link>.
                 </p>
               </div>
               <div className="mt-6 space-y-3 text-base text-zinc-600 dark:!text-zinc-100">

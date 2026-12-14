@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [React Native, Nota]
+seoTitle: "Pencil-only drawing in React Native Skia"
 path: /building-nota-restricting-shopify-react-native-skia-canvas-touch-handler-to-pencil-only
 date: 2022-08-09T20:50:57.918Z
 title: "Building Nota #1 - Restricting React Native Skia Canvas Touch Handler to

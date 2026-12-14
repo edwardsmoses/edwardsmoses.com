@@ -1,5 +1,7 @@
 import React from "react";
 import { Link } from "gatsby";
+import { pagePath } from "../lib/public-content";
+import ResponsiveImage from "./responsive-image";
 
 import { useMixpanel } from "gatsby-plugin-mixpanel";
 
@@ -13,11 +15,10 @@ const PostLink = ({ headingLevel: Heading = "h2", post, compact = false }) => {
   const cardContent = (
     <>
       {thumbnail && (
-        <img
+        <ResponsiveImage
           className={`object-cover w-full shrink-0 image-outline ${baseClass}__image`}
           src={thumbnail}
-          alt=""
-          loading="lazy"
+          variant={compact ? "compact" : "card"}
         />
       )}
       <div className={`${baseClass}__body`}>
@@ -57,7 +58,7 @@ const PostLink = ({ headingLevel: Heading = "h2", post, compact = false }) => {
         </a>
       ) : (
         <Link
-          to={path}
+          to={pagePath(path)}
           className={`${baseClass}__link`}
           onClick={() => {
             mixpanel.track("viewedArticle", { articleTitle: title });

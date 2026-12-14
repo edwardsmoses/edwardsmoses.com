@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [Developer tools, Terminal]
+seoTitle: "My Ghostty and Zsh setup after switching from Warp"
 path: /my-ghostty-setup-recreating-the-little-things-i-liked-about-warp
 date: 2026-08-27T09:00:00.203Z
 title: My Ghostty Setup - Recreating the Little Things I Liked About Warp

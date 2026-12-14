@@ -27,7 +27,7 @@ const IndexPage = ({
         <div className="home-section-heading">
           <h2>Recent writing</h2>
           <Link
-            to="/articles"
+            to="/articles/"
             onClick={() => mixpanel.track("viewedAllArticles")}
           >
             All articles <span aria-hidden="true">→</span>
@@ -55,7 +55,7 @@ export const pageQuery = graphql`
       }
     }
     allMarkdownRemark(
-      filter: { frontmatter: { date: { ne: null } } }
+      filter: { fields: { published: { eq: true } } }
       sort: { frontmatter: { date: DESC } }
       limit: 3
     ) {

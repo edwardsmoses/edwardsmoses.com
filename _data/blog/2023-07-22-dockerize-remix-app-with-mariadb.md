@@ -1,5 +1,17 @@
 ---
 template: BlogPost
+topics: [Remix, Docker]
+steps:
+  - id: getting-started
+    text: Write the Dockerfile for the Remix app.
+  - id: docker-compose
+    text: Define the web and database services in Docker Compose.
+  - id: initializing-our-mariadb-database
+    text: Prepare the SQL for the first database startup.
+  - id: additional-configurations
+    text: Exclude local dependencies and debug logs with a .dockerignore file.
+  - id: running
+    text: Start the containers and check the running app.
 path: /dockerize-a-remix-react-app-with-mariadb
 date: 2023-07-22T13:24:56.203Z
 title: Dockerize a Remix React app with MariaDB
@@ -11,7 +23,7 @@ thumbnail: /assets/edwardsmoses_docker_remix.png
 
 ## Introduction
 
-I've mentioned how much I've enjoyed working with Remix [in the past](https://edwardsmoses.com/guide-to-accepting-payments-with-stripe-in-remix-run); in this blog post, we'll explore how we can dockerize a Remix app along with MariaDB as the application database
+I've mentioned how much I've enjoyed working with Remix [in the past](https://edwardsmoses.com/guide-to-accepting-payments-with-stripe-in-remix-run/); in this blog post, we'll explore how we can dockerize a Remix app along with MariaDB as the application database
 
 ## Prerequisites
 

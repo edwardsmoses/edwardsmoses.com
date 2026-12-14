@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "gatsby";
 import { Seo } from "../components/seo";
 import Layout from "../components/layout";
 
@@ -8,7 +9,7 @@ const projects = [
   {
     name: "FirebaseElevate",
     description:
-      "Enhancing your Firebase experience - designed to simplify navigation within Firestore. ",
+      "A Chrome extension that makes it easier to navigate collections and documents in Firestore.",
     link: {
       href: "https://chrome.google.com/webstore/detail/firebaseelevate/gdkmeifhinconkjfelkgmamndiimafcb",
       label: "FirebaseElevate@Chrome",
@@ -33,10 +34,14 @@ export default function Projects() {
     <>
       <Layout>
         <Seo
-          title="Software Projects — React, React Native & Full-Stack"
-          description="Selected software projects by Edwards Moses: open-source tools, client apps, and full-stack work across web and mobile."
+          title="Projects — FirebaseElevate for Chrome"
+          description="Explore FirebaseElevate, a Chrome extension I built to make it easier to navigate Firestore, and see examples of my web and mobile work for clients."
           pathname="/projects/"
           pageType="CollectionPage"
+          collectionItems={projects.map(({ name, link }) => ({
+            title: name,
+            externalLink: link.href,
+          }))}
         />
 
         <div className="lg:order-first lg:row-span-2">
@@ -45,22 +50,28 @@ export default function Projects() {
           </h1>
           <div className="mt-6 mb-16 space-y-7 text-base text-zinc-600 dark:text-zinc-300">
             <p className="leading-7 text-pretty">
-              I’ve worked on tons of projects over the years but these are the
-              ones ('one' for now) that I’ve founded and most proud of. <br />
-              Many of them are open-source, so if you see something that sparks
-              your interest, check out the code and contribute if you have ideas
-              for how it can be improved - I'll appreciate the collab.
+              I built FirebaseElevate to make it easier to find my way around
+              Firestore. I’ve also written about{" "}
+              <Link to="/creating-browser-extension-using-react-and-typescript-with-plasmo-framework/">
+                building a browser extension with React and TypeScript
+              </Link>{" "}
+              using Plasmo. For client work, see{" "}
+              <a href="https://portfolio.edwardsmoses.com/">my portfolio</a>.
             </p>
           </div>
         </div>
 
         <div className="relative px-4 sm:px-8 lg:px-12">
-          <ul className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-12 gap-y-16 sm:grid-cols-2">
             {projects.map((project) => (
               <li className="flex flex-col" key={project.name}>
                 <Card>
                   <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md shadow-zinc-800/5 ring-1 ring-zinc-900/5 dark:border dark:border-zinc-700/50 dark:bg-zinc-800 dark:ring-0">
-                    <img src={project.logo} alt="" className="h-8 w-8" />
+                    <img
+                      src={project.logo}
+                      alt=""
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
                   </div>
                   <h2 className="mt-6 text-base font-semibold text-zinc-800 dark:text-zinc-100">
                     <Card.Link href={project.link.href}>
@@ -73,26 +84,28 @@ export default function Projects() {
                     <span className="ml-2">{project.link.label}</span>
                   </p>
                 </Card>
-                <div className="relative z-30 mt-8">
-                  <a
-                    href="https://www.producthunt.com/posts/firebaseelevate?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-firebaseelevate"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[54px] rounded-xl transition-transform duration-150 ease-out active:scale-[0.96] motion-reduce:transform-none"
-                  >
-                    <img
-                      src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=381786&theme=light"
-                      alt="FirebaseElevate - Elevate&#0032;your&#0032;Firebase&#0032;experience&#0033; | Product Hunt"
-                      width="250"
-                      height="54"
-                      className="rounded-xl image-outline"
-                      style={{
-                        width: 250,
-                        height: 54,
-                      }}
-                    />
-                  </a>
-                </div>
+                {project.name === "FirebaseElevate" && (
+                  <div className="relative z-30 mt-8">
+                    <a
+                      href="https://www.producthunt.com/posts/firebaseelevate?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-firebaseelevate"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[54px] rounded-xl transition-transform duration-150 ease-out active:scale-[0.96] motion-reduce:transform-none"
+                    >
+                      <img
+                        src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=381786&theme=light"
+                        alt="FirebaseElevate - Elevate&#0032;your&#0032;Firebase&#0032;experience&#0033; | Product Hunt"
+                        width="250"
+                        height="54"
+                        className="rounded-xl image-outline"
+                        style={{
+                          width: 250,
+                          height: 54,
+                        }}
+                      />
+                    </a>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Working with Codex, Developer tools]
 path: /how-i-use-rex-with-codex
 date: 2026-10-23T10:00:00.000Z
 title: How I Use Rex with ChatGPT Codex

@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [ASP.NET MVC]
 path: /integrating-daily-co-video-call-api-in-asp-net-mvc
 date: 2020-10-19T01:09:05.469Z
 title: Integrating Daily.Co Video Call API in ASP.NET MVC 5

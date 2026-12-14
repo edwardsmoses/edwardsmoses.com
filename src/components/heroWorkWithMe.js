@@ -1,6 +1,7 @@
 import React from "react";
 import { useMixpanel } from "gatsby-plugin-mixpanel";
 import LagosSkyline from "./LagosSkyline";
+import ResponsiveImage from "./responsive-image";
 
 export const HeroWorkWithMe = ({ location }) => {
   const mixpanel = useMixpanel();
@@ -8,7 +9,9 @@ export const HeroWorkWithMe = ({ location }) => {
   return (
     <div className="home-intro">
       <div className="home-profile">
-        <img
+        <ResponsiveImage
+          variant="avatar"
+          loading="eager"
           className="home-avatar image-outline"
           src="/assets/edwards_moses_avatar.png"
           width="72"

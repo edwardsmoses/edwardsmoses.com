@@ -1,9 +1,20 @@
 ---
 template: BlogPost
+topics: [Payments, Remix]
+steps:
+  - id: getting-started
+    text: Install the Stripe packages for React and the server.
+  - id: adding-environment-variables
+    text: Set the Stripe secret key in the server environment.
+  - id: creating-the-payment-routes
+    text: Create the payment and success routes and load Stripe Elements.
+  - id: rendering-the-payment-form
+    text: Create a PaymentIntent, render the Payment Element and handle confirmation.
+seoTitle: "Accept Stripe payments in Remix with Payment Element"
 path: /guide-to-accepting-payments-with-stripe-in-remix-run
 date: 2023-06-10T10:07:46.203Z
 title: Accepting Payments with Stripe in Remix Run
-metaDescription: "Integrate Stripe Checkout and webhooks in Remix: products, payments, and a production-ready payment flow."
+metaDescription: "Build a Stripe payment form in Remix with React Stripe.js, a server-side PaymentIntent and the Payment Element. Test the return to your success route."
 thumbnail: /assets/edwardsmoses_stripe_remix.png
 ---
 

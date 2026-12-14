@@ -1,9 +1,11 @@
 ---
 template: BlogPost
+topics: [Firebase, Firestore]
+seoTitle: "Automate Firestore exports with Cloud Functions"
 path: /automated-backups-cloud-firestore
 date: 2022-12-24T17:24:36.203Z
 title: How to Set Up Automated Backups for Cloud Firestore Database
-metaDescription: Build daily Cloud Firestore backups with scheduled jobs so you can recover quickly after data loss.
+metaDescription: "Schedule Firestore exports to a Cloud Storage bucket with a Cloud Function, or follow the updated guide to native Firestore backups."
 thumbnail: /assets/edwards-moses-pexels-pixabay-270348.jpg
 ---
 
@@ -18,7 +20,7 @@ Firestore is a NoSQL document database that is built for fast and flexible query
 ## Updates
 
 Here's a updated guide on setting up automatic backups for your Cloud Firestore project:
-<https://edwardsmoses.com/updated-guide-on-setting-up-automated-backups-cloud-firestore>
+<https://edwardsmoses.com/updated-guide-on-setting-up-automated-backups-cloud-firestore/>
 
 ## Getting Started
 

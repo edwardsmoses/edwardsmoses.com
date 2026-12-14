@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Remix, Developer tools]
 path: /integrating-remix-dev-tools-into-a-remix-react-app
 date: 2023-10-15T08:33:01.203Z
 title: Integrate Remix Dev Tools into a Remix React app
@@ -13,7 +14,7 @@ thumbnail: /assets/edwardsmoses-remix-react-dev-tools.png
 
 I recently came across [Remix Dev Tools](https://github.com/Code-Forge-Net/Remix-Dev-Tools), and it's improved my developer experience significantly with Remix.
 
-In this article, I'll  delve into its setup, building upon a [previous article](https://edwardsmoses.com/guide-to-accepting-payments-with-stripe-in-remix-run), where I discussed integrating Stripe into a Remix project.
+In this article, I'll  delve into its setup, building upon a [previous article](https://edwardsmoses.com/guide-to-accepting-payments-with-stripe-in-remix-run/), where I discussed integrating Stripe into a Remix project.
 
 ## Prerequisites
 

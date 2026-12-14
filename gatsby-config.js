@@ -4,31 +4,23 @@
  * See: https://www.gatsbyjs.org/docs/gatsby-config/
  */
 
-const normalizePagePath = (pagePath) => {
-  if (pagePath === "/") {
-    return pagePath;
-  }
-
-  return `/${pagePath.replace(/^\/+|\/+$/g, "")}`;
-};
+const { pagePath } = require("./src/lib/public-content");
+const siteMetadata = require("./site-meta-data.json");
 
 const resolveSitemapPages = ({ allSitePage, allMarkdownRemark }) => {
   const postsByPath = new Map(
     allMarkdownRemark.nodes
       .filter(({ frontmatter }) => frontmatter && frontmatter.path)
-      .map(({ frontmatter }) => [
-        normalizePagePath(frontmatter.path),
-        frontmatter,
-      ]),
+      .map(({ frontmatter }) => [pagePath(frontmatter.path), frontmatter]),
   );
 
   return allSitePage.nodes
     .filter(({ path }) => {
-      const post = postsByPath.get(normalizePagePath(path));
+      const post = postsByPath.get(pagePath(path));
       return !post || !post.externalLink;
     })
     .map(({ path }) => {
-      const post = postsByPath.get(normalizePagePath(path));
+      const post = postsByPath.get(pagePath(path));
       const lastmodISO = post && (post.updated || post.date);
 
       return {
@@ -39,26 +31,27 @@ const resolveSitemapPages = ({ allSitePage, allMarkdownRemark }) => {
 };
 
 const serializeSitemap = ({ path, lastmodISO }) => ({
-  url: path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}/`,
+  url: pagePath(path),
   ...(lastmodISO ? { lastmodISO } : {}),
 });
 
 module.exports = {
   /* Your site config here */
   trailingSlash: "always",
-  siteMetadata: require("./site-meta-data.json"),
+  siteMetadata,
   plugins: [
     {
       resolve: `gatsby-source-filesystem`,
       options: {
         name: `markdown-pages`,
-        path: `${__dirname}/_data`,
+        path: `${__dirname}/_data/blog`,
       },
     },
     {
       resolve: `gatsby-transformer-remark`,
       options: {
         plugins: [
+          "gatsby-remark-article",
           {
             resolve: "gatsby-remark-prismjs-copy-button",
           },
@@ -95,8 +88,8 @@ module.exports = {
     {
       resolve: `gatsby-plugin-robots-txt`,
       options: {
-        host: `https://edwardsmoses.com`,
-        sitemap: `https://edwardsmoses.com/sitemap-index.xml`,
+        host: siteMetadata.siteUrl,
+        sitemap: `${siteMetadata.siteUrl}/sitemap-index.xml`,
         policy: [
           { userAgent: "*", allow: "/", disallow: ["/confirmation", "/admin"] },
         ],
@@ -126,7 +119,18 @@ module.exports = {
         trackPageViewsAs: "Page view",
       },
     },
-    "gatsby-plugin-netlify",
+    {
+      resolve: "gatsby-plugin-netlify",
+      options: {
+        headers: {
+          "/markdown/*": [
+            "Content-Type: text/markdown; charset=utf-8",
+            "X-Robots-Tag: noindex",
+          ],
+          "/offline-plugin-app-shell-fallback/*": ["X-Robots-Tag: noindex"],
+        },
+      },
+    },
     {
       resolve: `gatsby-plugin-sitemap`,
       options: {
@@ -143,7 +147,7 @@ module.exports = {
                 path
               }
             }
-            allMarkdownRemark {
+            allMarkdownRemark(filter: { fields: { published: { eq: true } } }) {
               nodes {
                 frontmatter {
                   date

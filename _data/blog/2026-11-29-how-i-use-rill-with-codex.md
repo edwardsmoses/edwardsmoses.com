@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Working with Codex]
 path: /how-i-use-rill-with-codex
 date: 2026-11-29T10:25:44.000Z
 title: How I use Rill with Codex

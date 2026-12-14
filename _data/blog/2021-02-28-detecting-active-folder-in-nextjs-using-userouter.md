@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [React, JavaScript]
+seoTitle: "Find the active route in Next.js with useRouter"
 path: /detecting-the-active-folder-using-nextjs-using-useRouter
 date: 2021-02-28T21:24:32.212Z
 title: Detecting the Active Folder in NextJS using useRouter

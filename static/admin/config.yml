@@ -83,10 +83,23 @@ collections:
     create: true
     fields:
       - { label: Template, name: template, widget: hidden, default: BlogPost }
+      - { name: draft, label: Draft, widget: boolean, default: false, required: false }
+      - name: topics
+        label: Topics
+        widget: list
+        hint: The first topic is the article section. Use existing topics to connect related posts.
+        required: false
+      - name: steps
+        label: Guide steps
+        widget: list
+        required: false
+        fields:
+          - { name: id, label: Heading ID, widget: string }
+          - { name: text, label: Step summary, widget: string }
       - name: path
         label: Path
         widget: string
-        pattern: [/, "Must start with /"]
+        pattern: ['^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*/?$', "Use a page path such as /my-article"]
         hint: "Path must start with /"
       - { name: date, label: Date, widget: datetime }
       - name: updated
@@ -94,6 +107,11 @@ collections:
         widget: datetime
         required: false
       - { name: title, label: Title }
+      - name: seoTitle
+        label: Short search and sharing title
+        widget: string
+        required: false
+        hint: Leave blank to use the full article title. The site adds the author name.
       - label: Meta Description
         name: metaDescription
         widget: text

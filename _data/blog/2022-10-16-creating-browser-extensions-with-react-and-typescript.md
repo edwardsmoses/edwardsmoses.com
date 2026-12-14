@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [React, Browser extensions]
+seoTitle: "Build a React browser extension with Plasmo and TypeScript"
 path: /creating-browser-extension-using-react-and-typescript-with-plasmo-framework
 date: 2022-10-16T11:12:18.502Z
 title: Creating a Browser Extension using React and Typescript - with the Plasmo Framework

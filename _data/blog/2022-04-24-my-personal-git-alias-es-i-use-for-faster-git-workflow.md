@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Developer tools, Terminal]
 path: /personal-git-alias-faster-git-workflow
 date: 2022-04-24T01:32:32.755Z
 title: My Personal Git Alias(es) I use for faster Git workflow

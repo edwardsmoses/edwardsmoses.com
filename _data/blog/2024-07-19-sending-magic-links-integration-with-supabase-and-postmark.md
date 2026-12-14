@@ -1,5 +1,18 @@
 ---
 template: BlogPost
+topics: [Authentication, Remix]
+steps:
+  - id: setting-up-supabase
+    text: Configure the Supabase project for email sign-in.
+  - id: supabase-client-functions
+    text: Set up the Supabase client in Remix.
+  - id: setting-up-the-sign-in-page
+    text: Build the form that requests a magic link.
+  - id: handling-successful-sign-in
+    text: Handle the return from the email link.
+  - id: configuring-postmark-as-custom-smtp-for-supabase
+    text: Connect Postmark to Supabase for email delivery.
+seoTitle: "Magic links in Remix with Supabase and Postmark"
 path: /integrating-magic-links-with-supabase-postmark-and-remix
 date: 2024-07-27T09:41:32.403Z
 title: Integrating Email Magic Link Authentication with Supabase, Postmark in a Remix React app

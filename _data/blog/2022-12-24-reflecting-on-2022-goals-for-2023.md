@@ -1,5 +1,6 @@
 ---
 template: BlogPost
+topics: [Year in review]
 path: /reflecting-on-2022-goals-for-2023
 date: 2022-12-24T15:42:44.808Z
 title: Reflecting on 2022 - My Goals and Aspirations for 2023
@@ -12,7 +13,7 @@ thumbnail: >-
 
 As the year comes to a close, I wanted to reflect on both the highs and lows. And while there've been some challenges this year, there have also been some major accomplishments. I guess that is how life is, highs and lows alternate through life - like in a dance.
 
-Closing out the year soon, and unlike [last year](https://edwardsmoses.com/reflecting-on-2021-goals-for-2022), and while I still have some ongoing projects this time of the year, there isn't a lot of work.
+Closing out the year soon, and unlike [last year](https://edwardsmoses.com/reflecting-on-2021-goals-for-2022/), and while I still have some ongoing projects this time of the year, there isn't a lot of work.
 
 This year, the most significant event in my life was moving out to my own place, the agency this afforded me was life-altering.
 

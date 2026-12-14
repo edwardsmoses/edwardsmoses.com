@@ -1,5 +1,7 @@
 ---
 template: BlogPost
+topics: [Publishing, Developer tools]
+seoTitle: "Fix “Branch not found” in Netlify CMS and Gatsby"
 path: /failed-to-persist-entry
 date: 2020-10-19T01:13:06.143Z
 title: "Failed to persist entry: API_ERROR: Branch not found - Gatsby & NetlifyCMS"

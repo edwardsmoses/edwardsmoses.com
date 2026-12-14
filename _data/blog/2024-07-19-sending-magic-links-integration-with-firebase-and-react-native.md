@@ -1,9 +1,10 @@
 ---
 template: BlogPost
+topics: [Authentication, React Native, Firebase]
 path: /integrating-magic-links-with-firebase-react-native
 date: 2024-07-19T01:05:32.403Z
 title: Integrating Magic Links with Firebase and React Native
-metaDescription: Implement passwordless magic-link login in React Native with Firebase Auth, deep links, and a clean sign-in UX.
+metaDescription: "A 2024 walkthrough of email sign-in with Firebase Auth and Firebase Dynamic Links in a React Native app."
 thumbnail: /assets/edwardsmoses-dynamic-links-firebase-react-native-greg-rosenke-4TpmzpI8Du0-unsplash.jpg
 ---
 

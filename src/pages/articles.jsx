@@ -10,9 +10,7 @@ const Articles = ({
     allMarkdownRemark: { edges },
   },
 }) => {
-  const Posts = edges
-    .filter((edge) => !!edge.node.frontmatter.date) // You can filter your posts based on some criteria
-    .map((edge) => <PostLink key={edge.node.id} post={edge.node} />);
+  const Posts = edges.map(({ node }) => <PostLink key={node.id} post={node} />);
 
   return (
     <>
@@ -30,13 +28,14 @@ const Articles = ({
         </h1>
 
         <div className="collection-note">
-          Looking for stuff I’m reading from around the web?{"  "}
+          For articles by other people, see{" "}
           <Link
-            to="/blogroll"
+            to="/blogroll/"
             className="font-semibold underline decoration-current/30 underline-offset-4 transition-colors"
           >
-            check this out.
-          </Link>{" "}
+            my reading list
+          </Link>
+          .
         </div>
 
         <div className="relative">
@@ -51,13 +50,10 @@ const Articles = ({
 
 export const pageQuery = graphql`
   query ArticlesPageQuery {
-    site {
-      siteMetadata {
-        title
-        description
-      }
-    }
-    allMarkdownRemark(sort: { frontmatter: { date: DESC } }) {
+    allMarkdownRemark(
+      filter: { fields: { published: { eq: true } } }
+      sort: { frontmatter: { date: DESC } }
+    ) {
       edges {
         node {
           id
