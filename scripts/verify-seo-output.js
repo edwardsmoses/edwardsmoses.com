@@ -43,6 +43,7 @@ assert.deepEqual(
 );
 assert.equal(isPublished({ ...posts[0], draft: true }), false);
 assert.equal(isPublished({}), false);
+assert.equal(pagePath("/useRouter"), "/userouter/");
 
 const discovery = read("llms.txt");
 const markdownLinks = [...discovery.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(
@@ -90,6 +91,7 @@ function checkAsset(value, route) {
 }
 
 for (const { url, path: route, lastmod } of pages) {
+  assert.equal(route, route.toLowerCase(), "Netlify redirects " + route);
   const $ = load(read(route, "index.html"));
   function one(selector) {
     const result = $(selector);

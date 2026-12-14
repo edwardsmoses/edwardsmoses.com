@@ -16,8 +16,8 @@ npm run test:seo
 ### Writing a post
 
 - Place posts in `_data/blog/`. Include `template: BlogPost`, a unique `path`,
-  `date`, and `title`. Keep published paths stable, including capitalization.
-  Internal links should use the canonical trailing slash.
+  `date`, and `title`. Keep published paths stable. Use lowercase page URLs
+  with a trailing slash to match Netlify. Preserve asset filename case.
 - Set `draft: true` on unfinished posts. A complete post without that flag is
   published when the site builds. Keep confidential notes and assets outside
   the repository. Files in `static/` are copied even if a post is a draft.
