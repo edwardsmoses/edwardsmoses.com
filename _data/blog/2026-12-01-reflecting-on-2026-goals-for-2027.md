@@ -12,7 +12,7 @@ thumbnail: >-
 
 It's 8 days to the end of the year, and I can't wait for the curtains to close. It's been one rough year.
 
-There was a lot of staring at an empty page. Okay, not totally empty. I did copy and paste [last year's post](/reflecting-on-2025-goals-for-2026/), as is the tradition.
+I had to get myself to the table, sit down, and write this, with a lot of staring at an empty page. Okay, not totally empty. I did copy and paste [last year's post](/reflecting-on-2025-goals-for-2026/), as is the tradition.
 
 I sounded a lot more optimistic last year. This year, so much has been in flux, and I've had to do a lot of figuring out what it means to feel fulfilled, when AI agents are doing 99% of my job. I hadn't realized how much of my sense of worth was tied to what I could do as a developer until I watched an agent do it.
 
