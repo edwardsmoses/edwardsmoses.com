@@ -18,7 +18,7 @@ I sounded a lot more optimistic last year. This year, so much has been in flux, 
 
 Part of what's come out of that is my decision to move up the stack, in a sense, by starting my own thing. It's been a struggle, and I'm not even sure it's the right decision. In the age of infinite software, what's software worth anymore?
 
-What keeps me going is I'm building a product I ue every-day, and day-in, day-out, there's something I want to improve for myself. For example, when the agent records a video, I'm usuaully lost what's getting tested, and so I had to setup a feature, where the agent had to record those steps, and that has been a hit with the product users.
+What keeps me going is I'm building a product I use every-day, and day-in, day-out, there's something I want to improve for myself. For example, when the agent records a video, I'm quite lost on what's the agent's actually doing in the test, minute by minute, and so I spun up a feature, where the agent communicated those step, and that has been a hit with the product users.
 
 It's kinda bittersweet. I've spent the last ten years or more learning to do things that it now feels like anyone with $20 can do. I read a blog post a while ago, and the gist of it was that we software engineers shouldn't be crying about this. We've spent our entire careers automating other people's jobs, and now it's our turn.
 
