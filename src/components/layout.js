@@ -1,3 +1,5 @@
+import { Booking } from "./Booking";
+import { trackLink } from "../lib/analytics";
 import React from "react";
 import { Link } from "gatsby";
 
@@ -8,7 +10,10 @@ import ThemeChanger from "./themeChanger";
 import "prismjs/themes/prism-okaidia.css";
 
 const Layout = ({ children, home = false }) => (
-  <div className={home ? "site-wrapper home" : "site-wrapper"}>
+  <div
+    onClickCapture={trackLink}
+    className={home ? "site-wrapper home" : "site-wrapper"}
+  >
     <header className={home ? "home-header" : "site-header"}>
       {!home && (
         <Link to="/" className="site-title" aria-label="Edwards Moses — home">
@@ -29,6 +34,7 @@ const Layout = ({ children, home = false }) => (
     </header>
     <main>{children}</main>
     <Footer />
+    <Booking />
   </div>
 );
 

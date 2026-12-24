@@ -1,11 +1,8 @@
 import React from "react";
-import { useMixpanel } from "gatsby-plugin-mixpanel";
 import LagosSkyline from "./LagosSkyline";
 import ResponsiveImage from "./responsive-image";
 
 export const HeroWorkWithMe = ({ location }) => {
-  const mixpanel = useMixpanel();
-
   return (
     <div className="home-intro">
       <div className="home-profile">
@@ -32,35 +29,13 @@ export const HeroWorkWithMe = ({ location }) => {
       </div>
 
       <p>
-        I’m a freelance software consultant. I’ve spent the last decade building
-        web and mobile apps with <strong>React</strong> and{" "}
-        <strong>React Native</strong>.
+        I’ve spent the last decade building apps with <strong>React</strong> and{" "}
+        <strong>React Native</strong>. I worked with the founding team at{" "}
+        <a href="https://portfolio.edwardsmoses.com/projects/parry/">Parry</a>{" "}
+        on the web and mobile apps. These days, I split my time between{" "}
+        <a href="#my-services">client work</a> and building{" "}
+        <a href="https://userill.dev/">Rill</a>.
       </p>
-      <p>
-        I’m building <a href="https://userill.dev/">Rill</a> to make an app’s
-        behavior as easy to review as its code.
-      </p>
-      <div className="home-contact">
-        <a href="mailto:hi@edwardsmoses.com">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="3" />
-            <path d="m3 6 9 7 9-7" />
-          </svg>
-          hi@edwardsmoses.com
-        </a>
-        <a
-          href="https://calendly.com/edwardsmoses/30min"
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => mixpanel.track("bookCallClicked", { source: "home" })}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M7 3v4m10-4v4M3 10h18" />
-          </svg>
-          Book a call
-        </a>
-      </div>
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import { track } from "../lib/analytics";
+import { Newsletter } from "../components/Newsletter";
 import React from "react";
 import { graphql, Link } from "gatsby";
 import Layout from "../components/layout";
@@ -16,6 +18,20 @@ export default function Template({ data, pageContext }) {
       throw new Error(`Missing guide heading: ${frontmatter.path}#${id}`);
     return { id, text, name: heading.value };
   });
+
+  const content = React.useRef(null);
+  React.useEffect(() => {
+    const article = content.current;
+    function measure() {
+      const { top, height } = article.getBoundingClientRect();
+      if (height && top + height * 0.75 <= window.innerHeight) {
+        window.removeEventListener("scroll", measure);
+        track("article_read_75");
+      }
+    }
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => window.removeEventListener("scroll", measure);
+  }, [frontmatter.path]);
 
   const commentBox = React.useRef(null);
   const canvasBox = React.useRef(null);
@@ -101,6 +117,7 @@ export default function Template({ data, pageContext }) {
           )}
           <div
             className="prose blog-post-content lg:prose-xl dark:prose-invert dark:text-gray-300! blog-post-content-article"
+            ref={content}
             dangerouslySetInnerHTML={{ __html: html }}
           />
 
@@ -117,12 +134,13 @@ export default function Template({ data, pageContext }) {
             </section>
           )}
 
+          <InfoBlurb />
+          <Newsletter />
           <div className="commentsWrapper">
             <h2 className="post-title">Comments</h2>
             <Comment commentBox={commentBox} />
           </div>
 
-          <InfoBlurb />
           <div ref={canvasBox} />
         </article>
       </div>

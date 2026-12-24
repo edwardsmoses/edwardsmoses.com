@@ -37,4 +37,26 @@ function relatedArticles(post, articles) {
   }));
 }
 
-module.exports = { isPublished, markdownPath, pagePath, relatedArticles };
+function topicIndex(posts) {
+  const counts = new Map();
+  for (const post of posts) {
+    for (const name of new Set(post.topics || [])) {
+      counts.set(name, (counts.get(name) || 0) + 1);
+    }
+  }
+  return [...counts]
+    .map(([title, count]) => ({
+      title,
+      count,
+      path: "/topics/" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "/",
+    }))
+    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, "en"));
+}
+
+module.exports = {
+  topicIndex,
+  isPublished,
+  markdownPath,
+  pagePath,
+  relatedArticles,
+};

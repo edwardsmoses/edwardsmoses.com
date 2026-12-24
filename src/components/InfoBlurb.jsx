@@ -1,15 +1,8 @@
 import React from "react";
-import { OutboundLink } from "gatsby-plugin-google-gtag";
+
 import { Link } from "gatsby";
 import ResponsiveImage from "./responsive-image";
-import { useABTest } from "../hooks/useABTest";
-import { WebsiteCopy } from "../copy/copy-constants";
-
 export const InfoBlurb = () => {
-  
-  const copy = WebsiteCopy.InfoBlurbButton.text_copies;
-  const { copyVersion, handleTrackEvent } = useABTest(WebsiteCopy.InfoBlurbButton.tracked_events);
-
   return (
     <>
       <section id="info" className="my-14">
@@ -28,43 +21,20 @@ export const InfoBlurb = () => {
                         loading="lazy"
                         width="80"
                         height="80"
-                        alt="Edwards Moses - Web & Mobile — React & React Native Consultant"
+                        alt=""
                         className="object-cover w-20 h-20 bg-blue-900 rounded-full image-outline"
                       />
                     </a>
 
                     <h2 className="text-4xl font-bold tracking-tight text-blue-950 text-balance sm:text-5xl">
-                      Edwards Moses <br />
-                      Web & Mobile — React & React Native Consultant
+                      Hi, I’m Edwards.
                     </h2>
                     <p className="mt-6 text-base leading-7 text-blue-950 text-pretty info-blurb-info-about-me">
-                      I'm Edwards, based in Lagos, Nigeria. <br />
-                      <b>Freelancer Software Developer</b> — collaborating with teams to craft extraordinary products.
-                      <br /> <br />
-                      From conception through to completion, I find immense joy in witnessing the evolution of an idea
-                      into a fully realized product in the hands of users. Check out my{" "}
-                      <OutboundLink
-                        href="https://portfolio.edwardsmoses.com/#projects"
-                        target="_blank"
-                        className="underline underline-offset-4"
-                      >
-                        projects
-                      </OutboundLink>{" "}
-                      and{" "}
-                      <Link to="/articles/" className="underline underline-offset-4">
-                        articles
-                      </Link>{" "}
-                      to see what I've been up to lately.
-                      <br /> <br />
-                      Ready to bring your ideas to life?{" "}
-                      <OutboundLink
-                        onClick={handleTrackEvent}
-                        href="https://calendly.com/edwardsmoses/30min"
-                        target="_blank"
-                        className="underline underline-offset-4"
-                      >
-                        {copy[copyVersion]}
-                      </OutboundLink>
+                      I build web and mobile apps with founders and small teams. I’m also building <a href="https://userill.dev/">Rill</a>. Most of what I write here comes from something I was trying to figure out while working on one of those apps.
+                      <br /><br />
+                      <Link to="/about/">More about me</Link>{" · "}
+                      <a href="https://portfolio.edwardsmoses.com/#projects">My work</a>{" · "}
+                      <Link to="/process/">Working with me</Link>
                     </p>
 
                     <div className="mt-5">

@@ -48,11 +48,10 @@ for (const page of sitemapPages()) {
     const attr = node.name === "a" ? "href" : "src";
     $(node).attr(attr, new URL($(node).attr(attr), page.url).href);
   });
-  // Turn linked cards into plain links rather than headings inside links.
-  main.find(".article-card, .writing-row").each((_, card) => {
-    const link = $(card).find("a").first();
-    $(card).replaceWith($("<p>").append(link.text(link.find("h2, h3").text())));
-  });
+  main.find(".notes-signup").remove();
+  main.find(".archive-tools a").wrap("<p></p>");
+  main.find(".topic-index span").before(" · ");
+  main.find(".writing-row time").remove();
   const body = converter.turndown(main.html());
   const target = output(alternate);
   fs.mkdirSync(path.dirname(target), { recursive: true });

@@ -81,6 +81,12 @@ const Testimonial = ({ content, author, active, size }) => (
   </figure>
 );
 
+export const SelectedTestimonial = () => (
+  <section id="testimonials" aria-label="Client testimonial">
+    <Testimonial {...testimonials[1]} active />
+  </section>
+);
+
 export const Testimonials = () => {
   const { text_copies, tracked_events } = WebsiteCopy.TestimonialCallToAction;
   const { copyVersion, handleTrackEvent } = useABTest(tracked_events);

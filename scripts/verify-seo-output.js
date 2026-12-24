@@ -8,6 +8,7 @@ const {
   isPublished,
   markdownPath,
   pagePath,
+  topicIndex,
 } = require("../src/lib/public-content");
 const { output, read, sitemapPages } = require("./public-pages");
 
@@ -29,6 +30,9 @@ const posts = fs
   .map((file) => matter.read(path.join(source, file)).data)
   .filter(isPublished)
   .sort((a, b) => new Date(b.date) - new Date(a.date));
+const topics = topicIndex(posts);
+staticPages["/topics/"] = "CollectionPage";
+for (const topic of topics) staticPages[topic.path] = "CollectionPage";
 const articles = new Map(
   posts
     .filter((post) => !post.externalLink)
@@ -249,7 +253,11 @@ for (const { url, path: route, lastmod } of pages) {
   }
   if (staticPages[route] === "CollectionPage") {
     const selectors = {
-      "/articles/": ".article-card a",
+      "/topics/": ".topic-index a",
+      "/articles/": ".writing-row a",
+      ...Object.fromEntries(
+        topics.map((topic) => [topic.path, ".writing-row a"]),
+      ),
       "/projects/": "main h2 a",
       "/blogroll/": ".reading-card__link",
     };
@@ -371,19 +379,37 @@ assert.equal(
   socialImage("/how-i-use-rex-with-codex/"),
   origin + "/assets/rex-superlogical-card.png",
 );
-assert.equal(
-  load(read("articles/index.html"))(
-    'img[src="/assets/rex-superlogical-card.png"]',
-  ).length,
-  1,
-);
-const latest = posts.slice(0, 3);
+const index = load(read("topics/index.html"));
+assert.equal(index(".topic-index a").length, topics.length);
+for (const topic of topics) {
+  const page = load(read(topic.path, "index.html"));
+  assert.equal(
+    page(".writing-row").length,
+    posts.filter((p) => p.topics?.includes(topic.title)).length,
+    topic.title,
+  );
+}
 const cards = load(home);
+const archive = load(read("articles/index.html"));
 assert.deepEqual(
-  cards(".writing-row img")
-    .map((_, el) => el.attribs.src)
+  cards(".writing-row a span")
+    .map((_, el) => cards(el).text().replace(/ ↗$/, ""))
     .get(),
-  latest.map((post) => post.thumbnail).filter(Boolean),
+  posts.slice(0, 9).map((post) => post.title),
+);
+assert.equal(archive(".writing-row").length, posts.length);
+assert.equal(archive(".writing-row img").length, 0);
+assert.equal(
+  archive(".writing-list").length,
+  new Set(posts.map((post) => new Date(post.date).getUTCFullYear())).size,
+);
+assert.equal(cards("#testimonials blockquote").length, 1);
+assert.match(cards(".home-intro").text(), /founding team at Parry/);
+assert.deepEqual(
+  cards("main > section")
+    .map((_, el) => el.attribs.id || el.attribs.class)
+    .get(),
+  ["notes-signup", "articles", "my-services", "testimonials"],
 );
 assert(
   read("markdown/implementing-2fa-totp-with-remix/index.md").includes(
@@ -393,3 +419,22 @@ assert(
 console.log(
   "SEO checks passed for " + pages.length + " HTML and Markdown pairs.",
 );
+
+for (const route of ["/", "/articles/", ...articles.keys()]) {
+  const $ = load(read(route, "index.html"));
+  const form = $('form[name="writing"][method="post"]');
+  assert.equal(form.length, 1, route);
+  assert.equal(
+    form.find('input[type="email"][name="email_address"][required]').length,
+    1,
+    route,
+  );
+  assert.equal(
+    form.attr("action"),
+    "https://app.kit.com/forms/10380539/subscriptions",
+    route,
+  );
+  if (articles.has(route)) {
+    assert.equal($("#info").nextAll(".commentsWrapper").length, 1, route);
+  }
+}

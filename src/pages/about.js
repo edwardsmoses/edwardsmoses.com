@@ -28,26 +28,63 @@ const AboutPage = () => {
             </div>
             <div className="lg:order-first lg:row-span-2">
               <h1 className="text-4xl font-bold tracking-tight text-zinc-800 text-balance dark:text-zinc-100 sm:text-5xl">
-                I’m Edwards Moses. <br />I live in the beating heart of Lagos,
-                Nigeria — where I build the future.
+                I’m Edwards Moses.
               </h1>
-              <div className="mt-6 space-y-7 text-base text-zinc-600 dark:!text-zinc-100">
+              <div className="mt-6 space-y-5 text-base text-zinc-600 dark:!text-zinc-100 about-story">
                 <p>
-                  My name is Edwards Moses. I’ve spent the last decade as a
-                  software developer building great products for diverse
-                  industries (eCommerce, Sporting, eLearning, Legal, Logistics,
-                  Retail, and many others).
+                  I live in Lagos, Nigeria. I’ve spent the last decade building
+                  web and mobile apps, mostly with React and React Native.
+                </p>
+                <h2>What I’m working on</h2>
+                <p>
+                  I’m building <a href="https://userill.dev/">Rill</a>. A good
+                  chunk of my day is spent working with Codex, and every now and
+                  then I’d read through a change and think, “Okay, but what
+                  happens when I refresh the page?”
                 </p>
                 <p>
-                  These days I work with founders and teams on React and React
-                  Native apps. You can read about{" "}
-                  <Link to="/process/">how I work with clients</Link> or take a
-                  look at <Link to="/projects/">my projects</Link>.
+                  On one occasion, I asked Codex to open a saved image and
+                  refresh the page. Sure enough, it ended up back on the list.
+                  It’s a lot easier to show you what I mean, which is pretty
+                  much{" "}
+                  <Link to="/how-i-use-rill-with-codex/">how I use Rill</Link>.
+                </p>
+                <h2>Some things I’ve built</h2>
+                <p>
+                  I worked with the founding team at{" "}
+                  <a href="https://portfolio.edwardsmoses.com/projects/parry/">
+                    Parry
+                  </a>{" "}
+                  to build the React Native app. It started out as a way for
+                  cyclists to mark places on a map that other cyclists might
+                  find useful or dangerous. I later built the web app in React.
+                </p>
+                <p>
+                  I also built <Link to="/projects/">FirebaseElevate</Link>, a
+                  Chrome extension for finding my way around collections and
+                  documents in Firestore.
+                </p>
+                <h2>Working independently</h2>
+                <p>
+                  One of the harder things to figure out up front is what it’ll
+                  be like to work with someone. I’d imagine it’s the same for
+                  the person hiring me. So we pick something to work on and{" "}
+                  <Link to="/process/">spend a paid week together</Link>.
+                </p>
+                <h2>Away from work</h2>
+                <p>
+                  I keep <Link to="/blogroll/">a list of things I’ve read</Link>{" "}
+                  and, towards the end of the year, I sit down to write about
+                  how it went. Somehow,{" "}
+                  <Link to="/reflecting-on-2026-goals-for-2027/">
+                    figuring out parallel parking
+                  </Link>{" "}
+                  made it into two of those posts.
                 </p>
               </div>
               <div className="mt-6 space-y-3 text-base text-zinc-600 dark:!text-zinc-100">
                 <hr />
-                <h2>Credentials Collection 🎖️</h2>
+                <h2>Certifications</h2>
                 <ul className="text-sm list-disc list-inside text-slate-900 dark:text-app-brand-white">
                   <li>
                     CKAD: Certified Kubernetes Application Developer -{" "}

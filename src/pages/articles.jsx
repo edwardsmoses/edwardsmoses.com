@@ -2,75 +2,52 @@ import React from "react";
 import { Seo } from "../components/seo";
 import Layout from "../components/layout";
 import { Link, graphql } from "gatsby";
+import WritingList from "../components/writing-list";
+import { Newsletter } from "../components/Newsletter";
 
-import PostLink from "../components/post-link";
-
-const Articles = ({
+export default function Articles({
   data: {
-    allMarkdownRemark: { edges },
+    allMarkdownRemark: { nodes: posts },
   },
-}) => {
-  const Posts = edges.map(({ node }) => <PostLink key={node.id} post={node} />);
-
+}) {
   return (
-    <>
-      <Layout>
-        <Seo
-          collectionItems={edges.map((edge) => edge.node.frontmatter)}
-          title="React, React Native & Full-Stack Articles"
-          description="Practical guides on React, React Native, Remix, Firebase, Stripe, and shipping production software — written by Edwards Moses."
-          pathname="/articles/"
-          pageType="CollectionPage"
-        />
-
-        <h1 className="page-heading">
-          All <i>Articles</i>
-        </h1>
-
-        <div className="collection-note">
-          For articles by other people, see{" "}
-          <Link
-            to="/blogroll/"
-            className="font-semibold underline decoration-current/30 underline-offset-4 transition-colors"
-          >
-            my reading list
-          </Link>
-          .
+    <Layout>
+      <Seo
+        collectionItems={posts.map((post) => post.frontmatter)}
+        title="Articles on building software, React and React Native"
+        description="Notes on building web and mobile apps, working with Codex, freelancing and what I’ve learnt along the way."
+        pathname="/articles/"
+        pageType="CollectionPage"
+      />
+      <div className="writing-archive">
+        <h1 className="page-heading">Articles</h1>
+        <div className="archive-tools">
+          <Link to="/topics/">Browse by topic →</Link>
+          <Link to="/blogroll/">What I’m reading →</Link>
         </div>
-
-        <div className="relative">
-          <div className="articles-grid grid gap-7 mx-auto md:grid-cols-2 lg:grid-cols-3">
-            {Posts}
-          </div>
-        </div>
-      </Layout>
-    </>
+        <WritingList posts={posts} />
+        <Newsletter />
+      </div>
+    </Layout>
   );
-};
-
+}
 export const pageQuery = graphql`
   query ArticlesPageQuery {
     allMarkdownRemark(
       filter: { fields: { published: { eq: true } } }
       sort: { frontmatter: { date: DESC } }
     ) {
-      edges {
-        node {
-          id
-          excerpt(pruneLength: 250)
-          frontmatter {
-            date
-            displayDate: date(formatString: "MMMM DD, YYYY")
-            path
-            title
-            thumbnail
-            metaDescription
-            externalLink
-          }
+      nodes {
+        id
+        frontmatter {
+          date
+          year: date(formatString: "YYYY")
+          displayDate: date(formatString: "MMM D")
+          path
+          title
+          externalLink
         }
       }
     }
   }
 `;
-
-export default Articles;
