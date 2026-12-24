@@ -467,3 +467,5 @@ After switching to Ghostty from Warp, I realized how much I missed those small i
 None of these changes are particularly dramatic on thier own. Together, they bring back the small conveniences I cared about without changing what attracted me to Ghostty in the first place.
 
 The result still feels like a simple terminal. It just fits the way I work a little better.
+
+For the other half of my terminal setup, I wrote about [how I use Rex with Codex](/how-i-use-rex-with-codex/) to keep track of the different apps and services I have running.

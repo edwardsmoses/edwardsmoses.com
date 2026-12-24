@@ -52,6 +52,8 @@ There is still configuration involved. Git worktrees give me separate checkouts;
 
 I used this while working on another PR that wasn't ready to go live yet. It had its own Rex session for local testing, while the existing workspace stayed available. I could try the changes without having to take apart the setup I was already using.
 
+Once both versions are running, I usually want to try the same thing in both. Here’s [how I get Codex to record what happens in the browser](/how-i-use-rill-with-codex/).
+
 ## Is this actually the latest checkout?
 
 Once I started using it this way, I kept asking another question:

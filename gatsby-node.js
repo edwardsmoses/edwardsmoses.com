@@ -3,6 +3,7 @@ const {
   isPublished,
   pagePath,
   relatedArticles,
+  topicIndex,
 } = require("./src/lib/public-content");
 const { prepareImages } = require("./scripts/responsive-images");
 const site = require("./site-meta-data.json");
@@ -75,6 +76,23 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     ...posts.map((post) => post.thumbnail),
   ]);
   const seen = new Set();
+
+  const topics = topicIndex(posts);
+  createPage({
+    path: "/topics/",
+    component: path.resolve("src/templates/topics.jsx"),
+    context: { topics },
+  });
+  for (const topic of topics) {
+    if (seen.has(topic.path))
+      reporter.panicOnBuild("Duplicate topic: " + topic.path);
+    seen.add(topic.path);
+    createPage({
+      path: topic.path,
+      component: path.resolve("src/templates/topic.jsx"),
+      context: { topic: topic.title, pathname: topic.path },
+    });
+  }
 
   posts.forEach((post) => {
     const url = pagePath(post.path);

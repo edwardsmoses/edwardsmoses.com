@@ -1,3 +1,4 @@
+import { Newsletter } from "../components/Newsletter";
 import React from "react";
 import { Link, graphql } from "gatsby";
 import Layout from "../components/layout";
@@ -5,7 +6,7 @@ import PostLink from "../components/post-link";
 import { HeroWorkWithMe } from "../components/heroWorkWithMe";
 import { Seo } from "../components/seo";
 import { MyServices } from "../components/myservices";
-import { Testimonials } from "../components/testimonial";
+import { SelectedTestimonial } from "../components/testimonial";
 import "../styles/home.scss";
 
 import { useMixpanel } from "gatsby-plugin-mixpanel";
@@ -23,6 +24,7 @@ const IndexPage = ({
       <Seo pageType="ProfilePage" />
       <HeroWorkWithMe location={siteMetadata.location} />
 
+      <Newsletter />
       <section id="articles">
         <div className="home-section-heading">
           <h2>Recent writing</h2>
@@ -33,14 +35,15 @@ const IndexPage = ({
             All articles <span aria-hidden="true">→</span>
           </Link>
         </div>
-        {posts.map((post) => (
-          <PostLink key={post.id} post={post} headingLevel="h3" compact />
-        ))}
+        <ul className="writing-list">
+          {posts.map((post) => (
+            <PostLink key={post.id} post={post} />
+          ))}
+        </ul>
       </section>
 
       <MyServices />
-
-      <Testimonials />
+      <SelectedTestimonial />
     </Layout>
   );
 };
@@ -57,17 +60,15 @@ export const pageQuery = graphql`
     allMarkdownRemark(
       filter: { fields: { published: { eq: true } } }
       sort: { frontmatter: { date: DESC } }
-      limit: 3
+      limit: 9
     ) {
       nodes {
         id
-        timeToRead
         frontmatter {
           date
           displayDate: date(formatString: "MMM D, YYYY")
           path
           title
-          thumbnail
           externalLink
         }
       }
